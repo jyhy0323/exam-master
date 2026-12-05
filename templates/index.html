@@ -133,17 +133,8 @@
                     </div>
                 </div>
 
-                <!-- ★ 과목 전환 스위치 + 3단계 블록 학습기 ★ -->
+                <!-- ★ 원가회계 기말고사 3단계 블록 학습기 ★ -->
                 <div class="preset-selector-card">
-                    <div class="course-switch-bar" id="courseSwitchBar">
-                        <button type="button" class="course-switch-btn active" data-course="cost_finals">
-                            🔥 원가회계 기말고사 (6장 기초 + 7~11장 · 56문항)
-                        </button>
-                        <button type="button" class="course-switch-btn" data-course="intermediate">
-                            📘 중급회계1 (1~7주차 · 98문항)
-                        </button>
-                    </div>
-
                     <div class="preset-selector-header">
                         <div>
                             <h4 id="presetCardTitle">⚡ 원가회계 기말고사 (6장 기초 + 7~11장 전범위) 3단계 격파 학습기</h4>
@@ -151,25 +142,17 @@
                         </div>
                     </div>
 
-                    <!-- 추천 학습 코스 (원가회계 기말고사 기본) -->
+                    <!-- 추천 학습 코스 (원가회계 기말고사) -->
                     <div id="costBlockPresetRow" class="block-preset-row">
                         <span class="block-preset-label">🎯 추천 공부 코스:</span>
-                        <button type="button" class="block-preset-btn" data-course="cost_finals" data-weeks="6장">🟢 기초 다지기 (6장 종합원가 · 12문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="cost_finals" data-weeks="7장,8장">🔵 1단계 (7~8장 공손·결합 · 20문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="cost_finals" data-weeks="9장,10장">🟡 2단계 (9~10장 부문·ABC · 16문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="cost_finals" data-weeks="11장">🔴 3단계 (11장 표준원가 · 8문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="cost_finals" data-weeks="7장,8장,9장,10장,11장">🔥 시험범위만 전체 (7~11장 · 44문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="6장">🟢 기초 다지기 (6장 종합원가 · 12문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="7장,8장">🔵 1단계 (7~8장 공손·결합 · 20문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="9장,10장">🟡 2단계 (9~10장 부문·ABC · 16문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="11장">🔴 3단계 (11장 표준원가 · 8문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="7장,8장,9장,10장,11장">🔥 시험범위만 전체 (7~11장 · 44문항)</button>
                     </div>
 
-                    <!-- 추천 학습 코스 (중급회계1 전환 시 표시) -->
-                    <div id="iaBlockPresetRow" class="block-preset-row hidden">
-                        <span class="block-preset-label">🎯 추천 공부 코스:</span>
-                        <button type="button" class="block-preset-btn" data-course="intermediate" data-weeks="1주차,2주차">🟢 1단계 워밍업 (1~2주차 · 15문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="intermediate" data-weeks="3주차,4주차,5주차">🟡 2단계 개념체계·현재가치 (3~5주차 · 44문항)</button>
-                        <button type="button" class="block-preset-btn" data-course="intermediate" data-weeks="6주차,7주차">🔴 3단계 제1118호·유형자산 (6~7주차 · 39문항)</button>
-                    </div>
-
-                    <!-- 원가회계 기말고사 챕터 칩 (기본 표시) -->
+                    <!-- 원가회계 기말고사 챕터 칩 -->
                     <div id="costChapterChips" class="week-chip-group">
                         <button type="button" class="week-chip active" data-week="all">전체 (6~11장 · 56문항)</button>
                         <button type="button" class="week-chip" data-week="6장">6장 (기초·종합원가 12문항)</button>
@@ -178,18 +161,6 @@
                         <button type="button" class="week-chip" data-week="9장">9장 (부문별·이중배부 9문항)</button>
                         <button type="button" class="week-chip" data-week="10장">10장 (ABC·TDABC 7문항)</button>
                         <button type="button" class="week-chip" data-week="11장">11장 (표준원가·8대차이 8문항)</button>
-                    </div>
-
-                    <!-- 중급회계1 주차 칩 (전환 시 표시) -->
-                    <div id="iaWeekChips" class="week-chip-group hidden">
-                        <button type="button" class="week-chip active" data-week="all">전체 (1~7주차 · 98문항)</button>
-                        <button type="button" class="week-chip" data-week="1주차">1주차 (회계저울·자산분류)</button>
-                        <button type="button" class="week-chip" data-week="2주차">2주차 (외감법·역선택·IFRS)</button>
-                        <button type="button" class="week-chip" data-week="3주차">3주차 (개념체계·질적특성·자산)</button>
-                        <button type="button" class="week-chip" data-week="4주차">4주차 (부채·미이행계약·측정기준)</button>
-                        <button type="button" class="week-chip" data-week="5주차">5주차 (자본유지·현재가치·제1008호)</button>
-                        <button type="button" class="week-chip" data-week="6주차">6주차 (제1118호 손익5범주·상계)</button>
-                        <button type="button" class="week-chip" data-week="7주차">7주차 (유동분류·MPM·유형자산)</button>
                     </div>
 
                     <div class="preset-action-row preset-step-grid">
@@ -225,8 +196,8 @@
                         <div class="input-card-header">
                             <span class="header-icon">📖</span>
                             <div>
-                                <h3>교수님 강의 자료 & 주차별 핵심 요약</h3>
-                                <p>위에서 주차를 선택해 자동 입력하거나, PDF 파일·필기를 추가하세요.</p>
+                                <h3>교수님 강의 자료 &amp; 챕터별 핵심 요약</h3>
+                                <p>위에서 챕터를 선택해 자동 입력하거나, PDF 파일·dongwonlab 링크를 추가하세요.</p>
                             </div>
                         </div>
 
@@ -250,20 +221,20 @@
                         <!-- 파일/링크 추출 상태 알림 바 -->
                         <div id="importStatusPill" class="import-status-pill hidden"></div>
 
-                        <textarea id="lectureNotes" class="exam-textarea" rows="8" placeholder="상단 [선택 주차 강의요약 + 적중 예상족보 불러오기] 버튼을 누르면 1~7주차 492페이지 핵심 요약이 자동으로 채워집니다."></textarea>
+                        <textarea id="lectureNotes" class="exam-textarea" rows="8" placeholder="상단 [Step 1] 또는 [Step 3] 버튼을 누르면 6~11장 원가회계 핵심 요약과 계산 공식이 자동으로 채워집니다."></textarea>
                     </div>
 
-                    <!-- 입력 2: 말문제 오답 함정 & 예상문제 (족보) -->
+                    <!-- 입력 2: Dongwonlab & 기출 연습문제 (족보) -->
                     <div class="input-card highlight-card">
                         <div class="input-card-header">
                             <span class="header-icon">🎯</span>
                             <div>
-                                <h3>핵심 예상문제 & 말바꾸기 함정 족보 <span class="hot-pill">★중간고사 적중★</span></h3>
-                                <p>기준서 말바꾸기 오답 함정과 교안 필수 계산 예제가 자동 등록됩니다.</p>
+                                <h3>Dongwonlab 퀴즈 &amp; 기출 연습문제 <span class="hot-pill">★기말고사 100점★</span></h3>
+                                <p>6~11장 기출 연습문제 35선과 Dongwonlab 18선이 자동 등록됩니다.</p>
                             </div>
                         </div>
 
-                        <textarea id="practiceProblems" class="exam-textarea" rows="8" placeholder="상단 [선택 주차 강의요약 + 적중 예상족보 불러오기] 버튼을 누르면 주차별 대표 말문제 함정 족보와 계산 예제가 자동으로 채워집니다."></textarea>
+                        <textarea id="practiceProblems" class="exam-textarea" rows="8" placeholder="상단 [Step 3] 버튼을 누르면 선택한 챕터의 Dongwonlab 퀴즈와 CPA·세무사 기출 연습문제가 자동으로 채워집니다."></textarea>
                     </div>
                 </div>
 

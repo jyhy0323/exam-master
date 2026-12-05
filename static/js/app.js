@@ -409,30 +409,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 4-3. 과목 전환 (원가회계 기말고사 기본 / 중급회계1) 및 챕터/주차 선택 핸들러
-    let currentCourse = "cost_finals";
-    const courseSwitchBtns = document.querySelectorAll("#courseSwitchBar .course-switch-btn");
+    // 4-3. 원가회계 기말고사 (6장 기초 + 7~11장 시험범위) 챕터 선택 핸들러
     const costChapterChips = document.querySelectorAll("#costChapterChips .week-chip");
-    const iaWeekChips = document.querySelectorAll("#iaWeekChips .week-chip");
-    const costChapterGroup = document.getElementById("costChapterChips");
-    const iaWeekGroup = document.getElementById("iaWeekChips");
-    const costBlockPresetRow = document.getElementById("costBlockPresetRow");
-    const iaBlockPresetRow = document.getElementById("iaBlockPresetRow");
-    const presetCardTitle = document.getElementById("presetCardTitle");
-    const presetCardDesc = document.getElementById("presetCardDesc");
-
-    function getActiveChipList() {
-        return currentCourse === "cost_finals" ? costChapterChips : iaWeekChips;
-    }
 
     function getSelectedIaWeeks() {
-        const chips = getActiveChipList();
-        const allChip = Array.from(chips).find(c => c.dataset.week === "all");
-        if (!chips.length || (allChip && allChip.classList.contains("active"))) {
+        const allChip = Array.from(costChapterChips).find(c => c.dataset.week === "all");
+        if (!costChapterChips.length || (allChip && allChip.classList.contains("active"))) {
             return ["all"];
         }
         const selected = [];
-        chips.forEach(chip => {
+        costChapterChips.forEach(chip => {
             if (chip.dataset.week !== "all" && chip.classList.contains("active")) {
                 selected.push(chip.dataset.week);
             }
@@ -440,12 +426,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return selected.length > 0 ? selected : ["all"];
     }
 
-    function bindChipGroup(chips) {
-        if (!chips || !chips.length) return;
-        const allChip = Array.from(chips).find(c => c.dataset.week === "all");
-        const indivChips = Array.from(chips).filter(c => c.dataset.week !== "all");
+    if (costChapterChips.length > 0) {
+        const allChip = Array.from(costChapterChips).find(c => c.dataset.week === "all");
+        const indivChips = Array.from(costChapterChips).filter(c => c.dataset.week !== "all");
 
-        chips.forEach(chip => {
+        costChapterChips.forEach(chip => {
             chip.addEventListener("click", () => {
                 if (chip.dataset.week === "all") {
                     indivChips.forEach(c => c.classList.remove("active"));
@@ -464,53 +449,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    bindChipGroup(costChapterChips);
-    bindChipGroup(iaWeekChips);
-
-    if (courseSwitchBtns.length > 0) {
-        courseSwitchBtns.forEach(btn => {
-            btn.addEventListener("click", () => {
-                const targetCourse = btn.dataset.course || "cost_finals";
-                if (targetCourse === currentCourse) return;
-                currentCourse = targetCourse;
-
-                courseSwitchBtns.forEach(b => b.classList.toggle("active", b.dataset.course === currentCourse));
-                if (currentCourse === "cost_finals") {
-                    if (costChapterGroup) costChapterGroup.classList.remove("hidden");
-                    if (costBlockPresetRow) costBlockPresetRow.classList.remove("hidden");
-                    if (iaWeekGroup) iaWeekGroup.classList.add("hidden");
-                    if (iaBlockPresetRow) iaBlockPresetRow.classList.add("hidden");
-                    if (presetCardTitle) presetCardTitle.textContent = "⚡ 원가회계 기말고사 (6장 기초 + 7~11장 전범위) 3단계 격파 학습기";
-                    if (presetCardDesc) presetCardDesc.innerHTML = "6장 기초부터 7~11장 기출 연습문제 35선 + Dongwonlab 18선까지! <strong>① 범위 선택 ➔ ② 핵심요약 노트 읽기 ➔ ③ 실전문제 즉시 풀고 채점</strong>";
-                    if (subjectNameInput) subjectNameInput.value = "원가회계 기말고사 (6장 기초 + 7~11장 전범위)";
-                } else {
-                    if (costChapterGroup) costChapterGroup.classList.add("hidden");
-                    if (costBlockPresetRow) costBlockPresetRow.classList.add("hidden");
-                    if (iaWeekGroup) iaWeekGroup.classList.remove("hidden");
-                    if (iaBlockPresetRow) iaBlockPresetRow.classList.remove("hidden");
-                    if (presetCardTitle) presetCardTitle.textContent = "⚡ 중급회계1 (1~7주차 492p 전범위) 3단계 블록 격파 학습기";
-                    if (presetCardDesc) presetCardDesc.innerHTML = "<strong>① 블록/주차 선택 ➔ ② 핵심요약 노트 먼저 읽기 ➔ ③ 실제 수업퀴즈+연습문제(98문항) 즉시 풀기</strong> 순서로 정복하세요.";
-                    if (subjectNameInput) subjectNameInput.value = "중급회계1 (1~7주차 중간고사 대비)";
-                }
-                if (selectedWeekNotesPanel) selectedWeekNotesPanel.classList.add("hidden");
-            });
-        });
-    }
-
     async function loadIntermediateAccountingPreset(weeksToLoad) {
         if (loadIaPresetBtn) {
             loadIaPresetBtn.disabled = true;
             loadIaPresetBtn.textContent = "⏳ 선택 범위 자료 불러오는 중...";
         }
-        const label = currentCourse === "cost_finals" ? "원가회계 기말고사" : "중급회계1";
-        showPracticeImportStatus(`📚 ${label} 선택 범위 핵심 요약 & 실전문제 세팅 중...`, "loading");
+        showPracticeImportStatus("📚 원가회계 기말고사 선택 범위 핵심 요약 & 실전문제 세팅 중...", "loading");
 
         try {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    course: currentCourse,
                     weeks: weeksToLoad || getSelectedIaWeeks()
                 })
             });
@@ -554,19 +504,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const startInstantFromNotesBtn = document.getElementById("startInstantFromNotesBtn");
     const blockPresetBtns = document.querySelectorAll(".block-preset-btn");
 
-    // 추천 블록 버튼 클릭 시 해당 챕터/주차 칩 자동 선택 + 요약노트 즉시 열기
+    // 추천 블록 버튼 클릭 시 해당 챕터 칩 자동 선택 + 요약노트 즉시 열기
     if (blockPresetBtns.length > 0) {
         blockPresetBtns.forEach(btn => {
             btn.addEventListener("click", async () => {
-                const btnCourse = btn.dataset.course || currentCourse;
-                if (btnCourse !== currentCourse) {
-                    currentCourse = btnCourse;
-                }
                 blockPresetBtns.forEach(b => b.classList.remove("active"));
                 btn.classList.add("active");
                 const targetWeeks = (btn.dataset.weeks || "").split(",").map(s => s.trim()).filter(Boolean);
-                const chips = getActiveChipList();
-                chips.forEach(chip => {
+                costChapterChips.forEach(chip => {
                     if (targetWeeks.includes(chip.dataset.week)) {
                         chip.classList.add("active");
                     } else {
@@ -612,7 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ course: currentCourse, weeks })
+                body: JSON.stringify({ weeks })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success) throw new Error(data.error || "요약 로드 실패");
@@ -660,7 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ course: currentCourse, weeks })
+                body: JSON.stringify({ weeks })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success || !data.instant_exam) {
@@ -747,13 +692,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // 5. [원가회계 기말고사 7~11장 시험범위 1초 만에 불러오기] 상단 버튼
     if (loadSampleBtn) {
         loadSampleBtn.addEventListener("click", async () => {
-            currentCourse = "cost_finals";
-            courseSwitchBtns.forEach(b => b.classList.toggle("active", b.dataset.course === "cost_finals"));
-            if (costChapterGroup) costChapterGroup.classList.remove("hidden");
-            if (costBlockPresetRow) costBlockPresetRow.classList.remove("hidden");
-            if (iaWeekGroup) iaWeekGroup.classList.add("hidden");
-            if (iaBlockPresetRow) iaBlockPresetRow.classList.add("hidden");
-
             const finalScope = ["7장", "8장", "9장", "10장", "11장"];
             costChapterChips.forEach(c => {
                 if (finalScope.includes(c.dataset.week)) c.classList.add("active");
