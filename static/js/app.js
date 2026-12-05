@@ -409,16 +409,30 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 4-3. 중급회계1 (1~7주차 492페이지 압축) 주차별 선택 불러오기 핸들러
+    // 4-3. 과목 전환 (원가회계 기말고사 기본 / 중급회계1) 및 챕터/주차 선택 핸들러
+    let currentCourse = "cost_finals";
+    const courseSwitchBtns = document.querySelectorAll("#courseSwitchBar .course-switch-btn");
+    const costChapterChips = document.querySelectorAll("#costChapterChips .week-chip");
     const iaWeekChips = document.querySelectorAll("#iaWeekChips .week-chip");
+    const costChapterGroup = document.getElementById("costChapterChips");
+    const iaWeekGroup = document.getElementById("iaWeekChips");
+    const costBlockPresetRow = document.getElementById("costBlockPresetRow");
+    const iaBlockPresetRow = document.getElementById("iaBlockPresetRow");
+    const presetCardTitle = document.getElementById("presetCardTitle");
+    const presetCardDesc = document.getElementById("presetCardDesc");
+
+    function getActiveChipList() {
+        return currentCourse === "cost_finals" ? costChapterChips : iaWeekChips;
+    }
 
     function getSelectedIaWeeks() {
-        const allChip = document.querySelector('#iaWeekChips .week-chip[data-week="all"]');
-        if (!iaWeekChips.length || (allChip && allChip.classList.contains("active"))) {
+        const chips = getActiveChipList();
+        const allChip = Array.from(chips).find(c => c.dataset.week === "all");
+        if (!chips.length || (allChip && allChip.classList.contains("active"))) {
             return ["all"];
         }
         const selected = [];
-        iaWeekChips.forEach(chip => {
+        chips.forEach(chip => {
             if (chip.dataset.week !== "all" && chip.classList.contains("active")) {
                 selected.push(chip.dataset.week);
             }
@@ -426,15 +440,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return selected.length > 0 ? selected : ["all"];
     }
 
-    if (iaWeekChips.length > 0) {
-        const allChip = document.querySelector('#iaWeekChips .week-chip[data-week="all"]');
-        const indivChips = Array.from(iaWeekChips).filter(c => c.dataset.week !== "all");
+    function bindChipGroup(chips) {
+        if (!chips || !chips.length) return;
+        const allChip = Array.from(chips).find(c => c.dataset.week === "all");
+        const indivChips = Array.from(chips).filter(c => c.dataset.week !== "all");
 
-        iaWeekChips.forEach(chip => {
+        chips.forEach(chip => {
             chip.addEventListener("click", () => {
                 if (chip.dataset.week === "all") {
                     indivChips.forEach(c => c.classList.remove("active"));
-                    allChip.classList.add("active");
+                    if (allChip) allChip.classList.add("active");
                 } else {
                     if (allChip) allChip.classList.remove("active");
                     chip.classList.toggle("active");
@@ -449,18 +464,53 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    bindChipGroup(costChapterChips);
+    bindChipGroup(iaWeekChips);
+
+    if (courseSwitchBtns.length > 0) {
+        courseSwitchBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const targetCourse = btn.dataset.course || "cost_finals";
+                if (targetCourse === currentCourse) return;
+                currentCourse = targetCourse;
+
+                courseSwitchBtns.forEach(b => b.classList.toggle("active", b.dataset.course === currentCourse));
+                if (currentCourse === "cost_finals") {
+                    if (costChapterGroup) costChapterGroup.classList.remove("hidden");
+                    if (costBlockPresetRow) costBlockPresetRow.classList.remove("hidden");
+                    if (iaWeekGroup) iaWeekGroup.classList.add("hidden");
+                    if (iaBlockPresetRow) iaBlockPresetRow.classList.add("hidden");
+                    if (presetCardTitle) presetCardTitle.textContent = "⚡ 원가회계 기말고사 (6장 기초 + 7~11장 전범위) 3단계 격파 학습기";
+                    if (presetCardDesc) presetCardDesc.innerHTML = "6장 기초부터 7~11장 기출 연습문제 35선 + Dongwonlab 18선까지! <strong>① 범위 선택 ➔ ② 핵심요약 노트 읽기 ➔ ③ 실전문제 즉시 풀고 채점</strong>";
+                    if (subjectNameInput) subjectNameInput.value = "원가회계 기말고사 (6장 기초 + 7~11장 전범위)";
+                } else {
+                    if (costChapterGroup) costChapterGroup.classList.add("hidden");
+                    if (costBlockPresetRow) costBlockPresetRow.classList.add("hidden");
+                    if (iaWeekGroup) iaWeekGroup.classList.remove("hidden");
+                    if (iaBlockPresetRow) iaBlockPresetRow.classList.remove("hidden");
+                    if (presetCardTitle) presetCardTitle.textContent = "⚡ 중급회계1 (1~7주차 492p 전범위) 3단계 블록 격파 학습기";
+                    if (presetCardDesc) presetCardDesc.innerHTML = "<strong>① 블록/주차 선택 ➔ ② 핵심요약 노트 먼저 읽기 ➔ ③ 실제 수업퀴즈+연습문제(98문항) 즉시 풀기</strong> 순서로 정복하세요.";
+                    if (subjectNameInput) subjectNameInput.value = "중급회계1 (1~7주차 중간고사 대비)";
+                }
+                if (selectedWeekNotesPanel) selectedWeekNotesPanel.classList.add("hidden");
+            });
+        });
+    }
+
     async function loadIntermediateAccountingPreset(weeksToLoad) {
         if (loadIaPresetBtn) {
             loadIaPresetBtn.disabled = true;
-            loadIaPresetBtn.textContent = "⏳ 선택 주차 자료 불러오는 중...";
+            loadIaPresetBtn.textContent = "⏳ 선택 범위 자료 불러오는 중...";
         }
-        showPracticeImportStatus("📚 중급회계1 선택 주차 핵심 요약 & 예상족보 세팅 중...", "loading");
+        const label = currentCourse === "cost_finals" ? "원가회계 기말고사" : "중급회계1";
+        showPracticeImportStatus(`📚 ${label} 선택 범위 핵심 요약 & 실전문제 세팅 중...`, "loading");
 
         try {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    course: currentCourse,
                     weeks: weeksToLoad || getSelectedIaWeeks()
                 })
             });
@@ -477,13 +527,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 subjectNameInput.value = data.subject;
             }
 
-            // 객관식 기본 선택
             if (questionTypesSelect) {
                 questionTypesSelect.value = "multiple_choice";
             }
 
             showPracticeImportStatus(
-                `🎉 [${data.week_label}] 강의 핵심요약 + 적중 예상족보(${data.quiz_count}문항) 세팅 완료! 하단 'AI 실전 모의고사 생성' 버튼을 누르세요.`,
+                `🎉 [${data.week_label}] 핵심요약 + 실전문제(${data.quiz_count}문항) 세팅 완료! [Step 2: 즉시 풀기] 또는 하단 'AI 실전 모의고사 생성'을 누르세요.`,
                 "success"
             );
         } catch (err) {
@@ -491,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (loadIaPresetBtn) {
                 loadIaPresetBtn.disabled = false;
-                loadIaPresetBtn.textContent = "📥 선택 주차 강의요약 + 적중 예상족보 불러오기";
+                loadIaPresetBtn.textContent = "🤖 [Step 3] 하단 입력창에 세팅 (AI 변형 모의고사 출제용)";
             }
         }
     }
@@ -505,14 +554,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const startInstantFromNotesBtn = document.getElementById("startInstantFromNotesBtn");
     const blockPresetBtns = document.querySelectorAll(".block-preset-btn");
 
-    // 3단계 추천 블록 버튼 클릭 시 해당 주차 칩 자동 선택 + 요약노트 즉시 열기
+    // 추천 블록 버튼 클릭 시 해당 챕터/주차 칩 자동 선택 + 요약노트 즉시 열기
     if (blockPresetBtns.length > 0) {
         blockPresetBtns.forEach(btn => {
             btn.addEventListener("click", async () => {
+                const btnCourse = btn.dataset.course || currentCourse;
+                if (btnCourse !== currentCourse) {
+                    currentCourse = btnCourse;
+                }
                 blockPresetBtns.forEach(b => b.classList.remove("active"));
                 btn.classList.add("active");
                 const targetWeeks = (btn.dataset.weeks || "").split(",").map(s => s.trim()).filter(Boolean);
-                iaWeekChips.forEach(chip => {
+                const chips = getActiveChipList();
+                chips.forEach(chip => {
                     if (targetWeeks.includes(chip.dataset.week)) {
                         chip.classList.add("active");
                     } else {
@@ -558,7 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ weeks })
+                body: JSON.stringify({ course: currentCourse, weeks })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success) throw new Error(data.error || "요약 로드 실패");
@@ -591,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (readWeekNotesBtn) {
                 readWeekNotesBtn.disabled = false;
-                readWeekNotesBtn.textContent = "📖 [Step 1] 선택한 주차 핵심요약 노트 먼저 읽기";
+                readWeekNotesBtn.textContent = "📖 [Step 1] 선택한 범위 핵심요약 노트 먼저 읽기";
             }
         }
     }
@@ -606,7 +660,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ weeks })
+                body: JSON.stringify({ course: currentCourse, weeks })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success || !data.instant_exam) {
@@ -624,7 +678,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (instantPracticeExamBtn) {
                 instantPracticeExamBtn.disabled = false;
-                instantPracticeExamBtn.textContent = "⚡ [Step 2] 선택한 주차 실제 수업퀴즈·연습문제 0.1초 즉시 풀기";
+                instantPracticeExamBtn.textContent = "⚡ [Step 2] 선택한 범위 Dongwonlab·기출연습 0.1초 즉시 풀기";
             }
         }
     }
@@ -690,25 +744,30 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // 5. [중급회계1 전범위 1초 만에 불러오기] 상단 버튼
+    // 5. [원가회계 기말고사 7~11장 시험범위 1초 만에 불러오기] 상단 버튼
     if (loadSampleBtn) {
         loadSampleBtn.addEventListener("click", async () => {
-            // 칩을 '전체 (1~7주차)'로 활성화
-            if (iaWeekChips.length > 0) {
-                iaWeekChips.forEach(c => {
-                    if (c.dataset.week === "all") c.classList.add("active");
-                    else c.classList.remove("active");
-                });
-            }
-            await loadIntermediateAccountingPreset(["all"]);
+            currentCourse = "cost_finals";
+            courseSwitchBtns.forEach(b => b.classList.toggle("active", b.dataset.course === "cost_finals"));
+            if (costChapterGroup) costChapterGroup.classList.remove("hidden");
+            if (costBlockPresetRow) costBlockPresetRow.classList.remove("hidden");
+            if (iaWeekGroup) iaWeekGroup.classList.add("hidden");
+            if (iaBlockPresetRow) iaBlockPresetRow.classList.add("hidden");
+
+            const finalScope = ["7장", "8장", "9장", "10장", "11장"];
+            costChapterChips.forEach(c => {
+                if (finalScope.includes(c.dataset.week)) c.classList.add("active");
+                else c.classList.remove("active");
+            });
+            await openSelectedWeekNotes(finalScope);
 
             loadSampleBtn.style.background = "rgba(16, 185, 129, 0.25)";
             loadSampleBtn.style.color = "#34d399";
-            loadSampleBtn.innerHTML = "<span>✅ 중급회계1 (1~7주차 492p) 요약 & 족보 세팅 완료!</span>";
+            loadSampleBtn.innerHTML = "<span>✅ 원가회계 기말고사 (7~11장 44문항) 노트 &amp; 족보 오픈 완료!</span>";
             setTimeout(() => {
                 loadSampleBtn.style.background = "";
                 loadSampleBtn.style.color = "";
-                loadSampleBtn.innerHTML = "<span>⚡ 중급회계1 (1~7주차 전범위) 1초 만에 불러오기</span>";
+                loadSampleBtn.innerHTML = "<span>⚡ 원가회계 기말고사 (7~11장 시험범위) 1초 만에 불러오기</span>";
             }, 2500);
         });
     }

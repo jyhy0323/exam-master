@@ -1488,25 +1488,49 @@ for _wk_k, _add_qlist in _NEW_PDF_QUIZZES.items():
                 INTERMEDIATE_ACCOUNTING_WEEKS[_wk_k]['quizzes'].append(_nq)
 # === [492p 전범위 패치 끝] ===
 
+from cost_finals_data import COST_FINALS_CHAPTERS, COST_FINALS_CHAPTER_ORDER
+
+ALL_COST_FINALS_QUIZZES = []
+for _ck in COST_FINALS_CHAPTER_ORDER:
+    ALL_COST_FINALS_QUIZZES.extend(COST_FINALS_CHAPTERS[_ck]["quizzes"])
+
 for _wk, _wdata in INTERMEDIATE_ACCOUNTING_WEEKS.items():
     ALL_INTERMEDIATE_QUIZZES.extend(_wdata["quizzes"])
 
 
 @app.route("/api/load-preset", methods=["POST"])
 def load_preset():
-    """중급회계1 (1~7주차 492페이지 분량) 선택 주차별 핵심 강의요약 및 적중 예상 족보 세팅"""
+    """원가회계 기말고사(6~11장, 기본) 및 중급회계1(1~7주차) 선택 범위별 핵심 강의요약 및 실전 퀴즈·기출연습문제 세팅"""
     data = request.get_json() or {}
+    course = str(data.get("course", "cost_finals")).strip().lower()
     selected_weeks = data.get("weeks", [])
 
-    all_week_keys = ["1주차", "2주차", "3주차", "4주차", "5주차", "6주차", "7주차"]
-    valid_weeks = [w.strip() for w in selected_weeks if isinstance(w, str) and w.strip() in INTERMEDIATE_ACCOUNTING_WEEKS]
-
-    if not valid_weeks or "all" in [str(w).strip() for w in selected_weeks]:
-        target_weeks = all_week_keys
-        week_label = "1~7주차 전범위"
+    if course in ("intermediate", "ia", "중급회계1"):
+        course_key = "intermediate"
+        course_label = "중급회계1"
+        exam_term = "중간고사"
+        dataset = INTERMEDIATE_ACCOUNTING_WEEKS
+        all_keys = ["1주차", "2주차", "3주차", "4주차", "5주차", "6주차", "7주차"]
+        all_label = "1~7주차 전범위"
     else:
-        target_weeks = [w for w in all_week_keys if w in valid_weeks]
-        week_label = ", ".join(target_weeks)
+        course_key = "cost_finals"
+        course_label = "원가회계 기말고사"
+        exam_term = "기말고사"
+        dataset = COST_FINALS_CHAPTERS
+        all_keys = list(COST_FINALS_CHAPTER_ORDER)
+        all_label = "6~11장 전범위 (6장 기초+7~11장 시험범위)"
+
+    valid_keys = [w.strip() for w in selected_weeks if isinstance(w, str) and w.strip() in dataset]
+
+    if not valid_keys or "all" in [str(w).strip() for w in selected_weeks]:
+        target_keys = all_keys
+        week_label = all_label
+    else:
+        target_keys = [w for w in all_keys if w in valid_keys]
+        if course_key == "cost_finals" and target_keys == ["7장", "8장", "9장", "10장", "11장"]:
+            week_label = "7~11장 시험범위 전체"
+        else:
+            week_label = ", ".join(target_keys)
 
     notes_blocks = []
     quiz_blocks = []
@@ -1514,8 +1538,8 @@ def load_preset():
     instant_questions = []
     quiz_idx = 1
 
-    for wk in target_weeks:
-        wdata = INTERMEDIATE_ACCOUNTING_WEEKS[wk]
+    for wk in target_keys:
+        wdata = dataset[wk]
         notes_blocks.append(wdata["lecture_notes"])
         week_notes_list.append({
             "week": wk,
@@ -1526,7 +1550,7 @@ def load_preset():
         for q in wdata["quizzes"]:
             opt_str = "\n".join([f"  {i+1}. {opt}" for i, opt in enumerate(q["options"])])
             block = (
-                f"[중급회계1 적중예상 {quiz_idx}] ({wk})\n"
+                f"[{course_label} 실전문제 {quiz_idx}] ({wk})\n"
                 f"문제: {q['question']}\n"
                 f"선택지:\n{opt_str}\n"
                 f"[검증된 정답 및 해설]: {q['answer']}"
@@ -1548,7 +1572,7 @@ def load_preset():
                 "correct_answer": formatted_opts[ans_idx],
                 "explanation": q["answer"],
                 "keywords": [],
-                "source_tag": f"{wk} 실전 기출/예상",
+                "source_tag": q.get("source_tag") or f"{wk} 실전 기출/예상",
                 "difficulty": "실전 기출"
             })
             quiz_idx += 1
@@ -1556,22 +1580,29 @@ def load_preset():
     full_notes = "\n\n========================================\n\n".join(notes_blocks)
     full_quizzes = "\n\n".join(quiz_blocks)
 
+    exam_title = (
+        f"원가회계 기말고사 [{week_label}] Dongwonlab + 기출 연습문제 ({len(instant_questions)}문항)"
+        if course_key == "cost_finals"
+        else f"중급회계1 [{week_label}] 실전 수업퀴즈(LearningX) & 연습문제 ({len(instant_questions)}문항)"
+    )
+
     instant_exam = {
-        "exam_title": f"중급회계1 [{week_label}] 실전 수업퀴즈(LearningX) & 연습문제 ({len(instant_questions)}문항)",
-        "subject": f"중급회계1 ({week_label})",
+        "exam_title": exam_title,
+        "subject": f"{course_label} ({week_label})",
         "total_questions": len(instant_questions),
         "time_limit_minutes": 0,
         "questions": instant_questions
     }
 
-    logging.info(f"📚 중급회계1 프리셋 로드 완료: {week_label} (예상문제 {quiz_idx - 1}문항)")
+    logging.info(f"📚 {course_label} 프리셋 로드 완료: {week_label} (예상문제 {quiz_idx - 1}문항)")
     return jsonify({
         "success": True,
-        "selected_weeks": target_weeks,
+        "course": course_key,
+        "selected_weeks": target_keys,
         "week_label": week_label,
         "quiz_count": quiz_idx - 1,
-        "subject": f"중급회계1 ({week_label} 중간고사 대비)",
-        "title": f"중급회계1 핵심요약 & 말바꾸기 함정 족보 [{week_label}]",
+        "subject": f"{course_label} ({week_label} {exam_term} 대비)",
+        "title": f"{course_label} 핵심요약 & 실전 족보 [{week_label}]",
         "lecture_notes": full_notes,
         "practice_problems": full_quizzes,
         "week_notes_list": week_notes_list,
@@ -1651,6 +1682,25 @@ def extract_url():
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
+
+        # dongwonlab.com 원가회계 실시간 퀴즈 추출 지원
+        if "dongwonlab" in url.lower():
+            api_resp = requests.get("http://dongwonlab.com/api/courses", headers=headers, timeout=6)
+            api_resp.raise_for_status()
+            dw_json = api_resp.json()
+            dw_quizzes = [q for q in dw_json.get("active_quizzes", []) if q.get("course") == "원가회계"]
+            blocks = []
+            for idx, q in enumerate(dw_quizzes, 1):
+                opts = "\n".join([f"  {i+1}. {o}" for i, o in enumerate(q.get("options", []))])
+                blocks.append(f"[dongwonlab 원가회계 {idx}] ({q.get('session')})\n문제: {q.get('question')}\n선택지:\n{opts}")
+            if blocks:
+                return jsonify({
+                    "success": True,
+                    "title": f"dongwonlab.com 원가회계 실시간 퀴즈 ({len(blocks)}문항)",
+                    "url": "http://dongwonlab.com",
+                    "text": "\n\n".join(blocks),
+                    "is_dongwonlab": True,
+                })
 
         # Gemini 공유 링크(share.gemini.google / gemini.google.com/share/...) 전용 추출
         if "share.gemini.google" in url or "gemini.google.com/share" in url:
@@ -1735,31 +1785,41 @@ def generate_exam():
 
         logging.info(f"📝 시험 생성 요청: 과목={subject_name}, 모드={mode}, 난이도={difficulty}, 문항수={question_count}, 제한시간={time_limit_minutes}분, 유형={question_types}")
 
-        prompt = f"""
-[Role & Context]
+        is_cost_subject = ("원가" in subject_name) or ("표준원가" in lecture_notes) or ("결합원가" in lecture_notes)
+        if is_cost_subject:
+            domain_rules = """[Role & Context]
+너는 공인회계사·세무사 출신의 원가관리회계 대학교수다.
+입력된 원가회계 강의안(6장 종합원가, 7장 공손·공정별·조별·혼합·등급별, 8장 결합원가, 9장 부문별, 10장 ABC·TDABC, 11장 표준원가)과 실전 기출 연습문제·Dongwonlab 퀴즈만을 바탕으로 학술적·계산 오류가 전혀 없는 실전 기말고사 모의고사 {question_count}문항을 생성하라.
+
+[Strict Rules & 원가회계 기말고사 특화 지침]
+1. 모든 계산 문제(완성품환산량, 정상/비정상공손, 분리점판매가치/NRV/균등이익률법, 직접/단계/상호/이중배부율법, ABC/TDABC, 표준원가 8대 차이분석)는 입력된 연습문제·예제 수치와 검산된 정답을 정확히 반영하고, 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 최종 정답: ...`으로 검산 과정을 제시하라.
+2. 말문제 오답 선지를 만들 때는 교수님이 즐겨 쓰는 핵심 함정을 사용하라:
+   - 6장: 가중평균 EUP - 선입선출 EUP = 기초재공품 환산량 / 원가 상승 시 FIFO가 매출총이익·법인세 더 큼
+   - 7장: 공정 종료 시점 검사 시 기말재공품은 정상공손 미부담 / 혼합원가계산은 DM 개별 + 가공원가 종합 / 전공정원가 완성도는 항상 100%
+   - 8장: 순실현가치법은 분리점 판매가격 불필요 / 추가가공 의사결정에 결합원가는 매몰원가 / 부산물 생산시점법은 NRV만큼 결합원가 차감 / 작업폐물은 NRV(-)
+   - 9장: 어느 배부법이든 지원부문 배부 총액은 동일 / 단계배부법은 순서에 따라 결과 변동 / 이중배부율법은 고정=최대사용가능량, 변동=실제사용량
+   - 10장: ABC도 2단계 배부 / 배치수준 원가는 배치 횟수에 비례(생산량 배부 시 대량 과대·소량 과소) / TDABC는 실질처리능력 기준이며 미사용 처리능력 원가를 명시 분리
+   - 11장: 가격차이+수량차이 = 변동예산차이(고정예산차이 X) / 고정OH 능률차이는 항상 0 / 조업도차이는 기준조업도에 따라 변동 / 유리한 차이도 원인 확인 필수
+3. 문제 생성 후, 스스로 각 선지(1번~4번)의 계산과 정·오답을 재검증하여 오류가 없도록 출력하라.""".format(question_count=question_count)
+        else:
+            domain_rules = """[Role & Context]
 너는 한국회계기준원(KASB) 연구원 출신이자 공인회계사·세무사로서 대학 회계학/전공 시험을 출제하는 꼼꼼한 대학교수다.
-입력된 PPT/문서 자료와 핵심 족보만을 바탕으로, 학술적·회계기준상 오류가 전혀 없는 정교한 실전 중간고사 문제를 생성하라.
-학생이 제공한 자료를 정밀 분석하여 실제 대학교 중간고사 시험에 출제될 확률이 매우 높은 실전 모의고사 {question_count}문항을 생성해 주세요.
+입력된 PPT/문서 자료와 핵심 족보만을 바탕으로, 학술적·회계기준상 오류가 전혀 없는 정교한 실전 모의고사 {question_count}문항을 생성해 주세요.
 
 [Strict Presentation Rules & 중급회계(K-IFRS) 말문제 특화 지침]
 1. 모든 정답 및 오답 선지는 입력된 강의 자료 및 K-IFRS(특히 최신 제정 K-IFRS 제1118호 '재무제표의 표시와 공시', 개정 제1008호 '재무제표의 작성기준', 개념체계, 제1016호 유형자산)의 명확한 'Fact'에만 기반해야 한다.
-2. 오답 선지(틀린 설명)를 만들 때는 실제 회계사·세무사·대학 중간고사에서 교수님들이 가장 즐겨 쓰는 **기준서 말바꾸기 함정**을 사용하라:
-   - 예1: 역선택(사전적 정보비대칭)과 도덕적 해이(사후적 정보비대칭)를 반대로 서술하거나, 주기적 지정제(6년 자유선임 + 3년 지정) 숫자를 변경
-   - 예2: 개념체계의 위상(개별 기준서가 우선함), 신중성(비대칭성을 필연적으로 내포하지 않음), 오류가 없는 서술(완벽한 정확성을 의미하지 않음), 보강적 질적특성 한계, 즉시 소비되는 용역의 자산성, 자기주식·자기사채의 비자산성
-   - 예3: 측정기준에서 거래원가 포함 여부(공정가치는 취득·처분 거래원가 모두 불포함 vs 역사적원가·현행원가는 취득 거래원가 포함 vs 사용가치·이행가치는 처분·이행 거래원가 반영)
-   - 예4: 재분류조정 가능(FVOCI 채무상품) vs 불가능(FVOCI 선택 지분상품, 재평가잉여금), 재무적 자본유지 vs 실물적 자본유지(현행원가 적용, 가격변동분은 자본유지조정)
-   - 예5: K-IFRS 제1118호 손익계산서 5대 범주(영업·투자·재무·법인세·중단영업)에서 일반 기업의 현금및현금성자산 이자수익은 '투자 범주'인데 '재무 범주'로 속이거나, 평가충당금 차감 표시를 '상계'라고 속이는 함정
-   - 예6: 정상영업주기 내 실현되는 매출채권·재고자산은 12개월 초과 시에도 '유동자산', 보고기간 후 장기차환 약정 체결 시 보고기간말 현재 '유동부채', 제1118호 문단 118의 매출총손익·OPBDA는 '경영진이 정의한 성과측정치(MPM)가 아님', 유형자산 시운전 시제품 판매수익은 취득원가 차감이 아니라 '당기손익 인식'
-3. 문제 생성 후, 스스로 각 선지(1번~4번)를 다시 검토하여 "해석에 따라 정답이 바뀔 여지가 있는가?"를 셀프 피드백하고, 조금이라도 모호하다면 선지를 더 명확한 문장으로 전면 수정하여 출력하라.
+2. 오답 선지를 만들 때는 실제 회계사·세무사·대학 시험에서 자주 쓰이는 기준서 말바꾸기 함정을 사용하라.
+3. 문제 생성 후, 스스로 각 선지(1번~4번)를 다시 검토하여 모호함이 없도록 출력하라.""".format(question_count=question_count)
+
+        prompt = f"""
+{domain_rules}
 
 [입력된 과목명]
 {subject_name}
 
 [출제 모드 및 족보·교안 예제 활용 원칙]
 - {"🎯 족보 적중 모드: [입력 데이터 2: 핵심 예상문제·족보]의 문제들과 [입력 데이터 1: 강의 자료 내 핵심 이론·계산 예제]를 최우선으로 반영하여 출제하세요!" if mode == "hit_focus" else "📚 개념 심화 모드: [입력 데이터 1: 강의 자료] 전 범위의 세부 말문제 포인트와 계산 예제를 골고루 조합하여 새로운 응용·심화 문제까지 폭넓게 출제하세요."}
-- 【★계산 예제(자본유지개념 이익, 현재가치/상각후원가, 평균영업주기, 복구충당부채) 출제 지침★】:
-  1. 강의 자료에 등장하는 계산 예제(예: 5주차 자본유지개념별 당기순이익, 장기미수금 현재가치, 7주차 평균영업주기 120일, 설비 복구충당부채 현재가치 75,131원 및 취득원가 1,075,131원)를 출제할 때는 **교안에 수록된 예제 수치와 조건, 풀이 식, 최종 정답 금액을 그대로** 사용하여 계산 오류를 원천 차단하세요!
-  2. 계산 문제의 `explanation`에는 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 3단계: ... -> 따라서 최종 정답: ...` 형태로 누구나 한눈에 이해할 수 있게 정석 풀이 과정을 서술하세요.
+- 계산 문제의 `explanation`에는 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 3단계: ... -> 따라서 최종 정답: ...` 형태로 누구나 한눈에 이해할 수 있게 정석 풀이 과정을 서술하세요.
 
 [문항 유형 요구사항]
 - 요청 유형: {question_types}
@@ -1837,20 +1897,22 @@ def generate_exam():
 
         exam_data = clean_json_response(response.text)
 
-        # 1차 후처리 검증: 내장된 중급회계1 검증 퀴즈와 동일한 질문이 출제된 경우 검증된 정답·해설 매칭
+        # 1차 후처리 검증: 내장된 원가회계·중급회계1 검증 퀴즈와 동일한 질문이 출제된 경우 검증된 정답·해설 매칭
+        all_verified_bank = ALL_COST_FINALS_QUIZZES + ALL_INTERMEDIATE_QUIZZES
         for q in exam_data.get("questions", []):
             q_title = str(q.get("question", "")).strip()
-            for iq in ALL_INTERMEDIATE_QUIZZES:
+            for iq in all_verified_bank:
                 iq_q = iq["question"].strip()
                 if iq_q in q_title or q_title in iq_q:
-                    ans_match = re.search(r"정답\s*([1-4])\s*번", iq["answer"])
+                    ans_match = re.search(r"정답\s*([1-5])\s*번", iq["answer"])
                     if ans_match:
                         correct_num = int(ans_match.group(1))
                         formatted_opts = [f"{i+1}. {opt}" for i, opt in enumerate(iq["options"])]
-                        q["options"] = formatted_opts
-                        q["correct_answer"] = formatted_opts[correct_num - 1]
-                        q["explanation"] = f"[검증된 중급회계1 정석 해설] {iq['answer']}"
-                        q["source_tag"] = f"중급회계1 핵심족보 ({iq['session']})"
+                        if 1 <= correct_num <= len(formatted_opts):
+                            q["options"] = formatted_opts
+                            q["correct_answer"] = formatted_opts[correct_num - 1]
+                            q["explanation"] = f"[검증된 정석 해설] {iq['answer']}"
+                            q["source_tag"] = iq.get("source_tag") or f"핵심족보 ({iq['session']})"
                     break
 
         # 2차 후처리 검증: 일반 생성 문항에서 해설(explanation) 결론 번호와 correct_answer 불일치 시 자동 교정
