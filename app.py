@@ -319,10 +319,17 @@ def extract_url():
             api_resp.raise_for_status()
             dw_json = api_resp.json()
             dw_quizzes = [q for q in dw_json.get("active_quizzes", []) if q.get("course") == "원가회계"]
+            verified_map = {
+                re.sub(r"^\[[^\]]+\]\s*", "", vq["question"]).strip(): vq["answer"]
+                for vq in ALL_COST_FINALS_QUIZZES
+            }
             blocks = []
             for idx, q in enumerate(dw_quizzes, 1):
+                q_text = str(q.get("question", "")).strip()
                 opts = "\n".join([f"  {i+1}. {o}" for i, o in enumerate(q.get("options", []))])
-                blocks.append(f"[dongwonlab 원가회계 {idx}] ({q.get('session')})\n문제: {q.get('question')}\n선택지:\n{opts}")
+                verified_ans = verified_map.get(q_text)
+                ans_line = f"\n[검증된 정답 및 해설]: {verified_ans}" if verified_ans else ""
+                blocks.append(f"[dongwonlab 원가회계 {idx}] ({q.get('session')})\n문제: {q_text}\n선택지:\n{opts}{ans_line}")
             if blocks:
                 return jsonify({
                     "success": True,
@@ -480,9 +487,11 @@ def generate_exam():
 
         for q in exam_data.get("questions", []):
             q_title = str(q.get("question", "")).strip()
+            core_q = re.sub(r"^\[[^\]]+\]\s*", "", q_title).strip()
             for iq in ALL_COST_FINALS_QUIZZES:
                 iq_q = iq["question"].strip()
-                if iq_q in q_title or q_title in iq_q:
+                core_iq = re.sub(r"^\[[^\]]+\]\s*", "", iq_q).strip()
+                if core_iq and core_q and (core_iq in core_q or core_q in core_iq):
                     ans_match = re.search(r"정답\s*([1-5])\s*번", iq["answer"])
                     if ans_match:
                         correct_num = int(ans_match.group(1))

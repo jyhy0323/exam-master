@@ -1064,7 +1064,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const wrongItems = gradedQuestions.filter(g => !g.is_correct);
         let aiPrescription = "";
         if (wrongItems.length === 0) {
-            aiPrescription = `🎉 완벽합니다! 총 ${totalQuestions}문항을 모두 맞혀 100점(${grade})을 달성하셨습니다. 개념 이해와 다단계 계산 응용력이 모두 실전 중간고사 만점 수준입니다. 전체 문항의 핵심 해설과 시험 꿀팁만 가볍게 1회독 점검하시고 자신감 있게 시험장에 입장하세요!`;
+            aiPrescription = `🎉 완벽합니다! 총 ${totalQuestions}문항을 모두 맞혀 100점(${grade})을 달성하셨습니다. 원가회계 기말고사 6~11장 핵심 개념과 다단계 계산 응용력이 모두 만점 수준입니다!`;
         } else {
             const weakTags = [];
             wrongItems.forEach(w => {
