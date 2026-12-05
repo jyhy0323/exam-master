@@ -1,6 +1,7 @@
 import os
 import json
 import re
+import random
 import logging
 import io
 import requests
@@ -413,6 +414,12 @@ def generate_exam():
 
         logging.info(f"📝 시험 생성 요청: 과목={subject_name}, 모드={mode}, 난이도={difficulty}, 문항수={question_count}")
 
+        # 정답 번호 쏠림(1번 편향) 원천 차단: Python이 사전에 1~4번을 균등 무작위 배정
+        base_slots = [1, 2, 3, 4] * ((question_count // 4) + 1)
+        target_slots = base_slots[:question_count]
+        random.shuffle(target_slots)
+        slot_guide = ", ".join([f"Q{i+1}→{num}번" for i, num in enumerate(target_slots)])
+
         prompt = f"""
 [Role & Context]
 너는 공인회계사·세무사 출신의 원가관리회계 대학교수다.
@@ -427,7 +434,11 @@ def generate_exam():
    - 9장: 어느 배부법이든 지원부문 배부 총액은 동일 / 단계배부법은 순서에 따라 결과 변동 / 이중배부율법은 고정=최대사용가능량, 변동=실제사용량
    - 10장: ABC도 2단계 배부 / 배치수준 원가는 배치 횟수에 비례(생산량 배부 시 대량 과대·소량 과소) / TDABC는 실질처리능력 기준이며 미사용 처리능력 원가를 명시 분리
    - 11장: 가격차이+수량차이 = 변동예산차이(고정예산차이 X) / 고정OH 능률차이는 항상 0 / 조업도차이는 기준조업도에 따라 변동 / 유리한 차이도 원인 확인 필수
-3. 문제 생성 후, 스스로 각 선지(1번~4번)의 계산과 정·오답을 재검증하여 오류가 없도록 출력하라.
+3. ★[정답 번호 1번 쏠림 금지 — 필수 배정표 준수]★:
+   - 특히 '옳은 것은?' 유형에서 정답을 1번에 몰아넣는 편향을 절대 금지한다!
+   - 아래의 균등 무작위 배정표에 따라 각 객관식 문항의 정답 보기를 해당 번호에 배치하라 (단, 기존 기출문제를 원문 그대로 출제하는 경우 제외):
+     {slot_guide}
+4. 문제 생성 후, 스스로 각 선지(1번~4번)의 계산과 정·오답을 재검증하여 오류가 없도록 출력하라.
 
 [입력된 과목명]
 {subject_name}
@@ -446,7 +457,7 @@ def generate_exam():
 {practice_problems if practice_problems else "(입력 없음)"}
 
 [출제 규칙]
-1. 객관식(multiple_choice): options는 4개의 명확한 보기(["1. ...", "2. ...", "3. ...", "4. ..."]), correct_answer는 정답 보기 문자열과 정확히 일치.
+1. 객관식(multiple_choice): options는 4개의 명확한 보기(["1. ...", "2. ...", "3. ...", "4. ..."]), correct_answer는 위 배정표에 맞춰 배치된 정답 보기 문자열과 정확히 일치.
 2. 주관식(subjective): options는 [], keywords에 핵심 키워드 2~4개.
 3. explanation은 반드시 options와 correct_answer보다 먼저 작성하여 계산과 정·오답 설계를 완료한 뒤 보기를 출력하세요.
 
@@ -464,7 +475,7 @@ def generate_exam():
       "code_snippet": "",
       "explanation": "[선지 분석 및 정답 도출] ...",
       "options": ["1. 보기1", "2. 보기2", "3. 보기3", "4. 보기4"],
-      "correct_answer": "1. 보기1",
+      "correct_answer": "3. 보기3",
       "keywords": [],
       "source_tag": "8장 결합원가계산",
       "difficulty": "상"
@@ -485,6 +496,7 @@ def generate_exam():
 
         exam_data = clean_json_response(response.text)
 
+        verified_q_ids = set()
         for q in exam_data.get("questions", []):
             q_title = str(q.get("question", "")).strip()
             core_q = re.sub(r"^\[[^\]]+\]\s*", "", q_title).strip()
@@ -501,6 +513,7 @@ def generate_exam():
                             q["correct_answer"] = formatted_opts[correct_num - 1]
                             q["explanation"] = f"[검증된 정석 해설] {iq['answer']}"
                             q["source_tag"] = iq.get("source_tag") or f"원가회계 기말 핵심족보 ({iq['session']})"
+                            verified_q_ids.add(q.get("id"))
                     break
 
         for q in exam_data.get("questions", []):
@@ -516,6 +529,52 @@ def generate_exam():
                             if opt.startswith(f"{declared_num}."):
                                 q["correct_answer"] = opt
                                 break
+
+        # 3차 후처리: AI가 새로 만든 객관식 문항의 정답 번호 쏠림(특히 1번 편향)을 물리적 선지 셔플 + 해설 번호 동시 치환으로 100% 방지
+        circled = {1: "①", 2: "②", 3: "③", 4: "④", 5: "⑤"}
+        for q_idx, q in enumerate(exam_data.get("questions", [])):
+            if q.get("id") in verified_q_ids:
+                continue
+            if q.get("type") != "multiple_choice":
+                continue
+            opts = q.get("options") or []
+            if len(opts) != 4:
+                continue
+            cur_ans = str(q.get("correct_answer", "")).strip()
+            cur_idx = next((i for i, o in enumerate(opts) if str(o).strip() == cur_ans or str(o).strip()[:2] == cur_ans[:2]), -1)
+            if cur_idx < 0:
+                continue
+            desired_idx = (target_slots[q_idx] - 1) if q_idx < len(target_slots) else random.randint(0, 3)
+            if cur_idx == desired_idx:
+                continue
+
+            # 기존 선지 텍스트에서 앞의 "1. " 등 번호만 분리한 뒤, 정답을 desired_idx로 이동하고 나머지 3개도 셔플
+            stripped = [re.sub(r"^\s*\d+\.\s*", "", str(o).strip()) for o in opts]
+            other_indices = [i for i in range(4) if i != cur_idx]
+            random.shuffle(other_indices)
+            new_order = [None] * 4
+            new_order[desired_idx] = cur_idx
+            it_other = iter(other_indices)
+            for pos in range(4):
+                if new_order[pos] is None:
+                    new_order[pos] = next(it_other)
+
+            # old_num(1~4) -> new_num(1~4) 매핑 생성
+            old_to_new = {old_i + 1: new_i + 1 for new_i, old_i in enumerate(new_order)}
+            new_opts = [f"{new_i + 1}. {stripped[old_i]}" for new_i, old_i in enumerate(new_order)]
+            q["options"] = new_opts
+            q["correct_answer"] = new_opts[desired_idx]
+
+            # 해설 내 '1번~4번' 및 '①~④' 참조를 단일 패스로 원자적 치환
+            exp_text = str(q.get("explanation", ""))
+            def _remap_num(m):
+                tok = m.group(0)
+                if tok in ("①", "②", "③", "④"):
+                    old_n = "①②③④".index(tok) + 1
+                    return circled[old_to_new[old_n]]
+                old_n = int(m.group(1))
+                return f"{old_to_new[old_n]}번"
+            q["explanation"] = re.sub(r"([1-4])번|[①②③④]", _remap_num, exp_text)
 
         exam_data["time_limit_minutes"] = time_limit_minutes
         exam_data["total_questions"] = len(exam_data.get("questions", []))
