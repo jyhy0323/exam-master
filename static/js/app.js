@@ -701,7 +701,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             loadSampleBtn.style.background = "rgba(16, 185, 129, 0.25)";
             loadSampleBtn.style.color = "#34d399";
-            loadSampleBtn.innerHTML = "<span>✅ 원가회계 기말고사 (7~11장 44문항) 노트 &amp; 족보 오픈 완료!</span>";
+            loadSampleBtn.innerHTML = "<span>✅ 원가회계 기말고사 (7~11장 58문항) 노트 &amp; 족보 오픈 완료!</span>";
             setTimeout(() => {
                 loadSampleBtn.style.background = "";
                 loadSampleBtn.style.color = "";
