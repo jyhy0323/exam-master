@@ -1,5 +1,5 @@
 // ==========================================================================
-// AI 중간고사 족보 & 실전 모의시험 마스터 Frontend Script
+// 중급회계 기말고사 (9~13주차) 족보 & 실전 모의시험 마스터 Frontend Script
 // ==========================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let totalExamSeconds = 0;
     let timeSpentSeconds = 0;
     let isUnlimitedTime = false;
+    let currentQuizFilter = "all";
 
     // 2. DOM 요소 캐싱
     const setupView = document.getElementById("setupView");
@@ -23,6 +24,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const setupForm = document.getElementById("setupForm");
     const loadSampleBtn = document.getElementById("loadSampleBtn");
+    const quickLmsOnlyBtn = document.getElementById("quickLmsOnlyBtn");
+    const quickCalcOnlyBtn = document.getElementById("quickCalcOnlyBtn");
+    const quickTheoryOnlyBtn = document.getElementById("quickTheoryOnlyBtn");
     const subjectNameInput = document.getElementById("subjectName");
     const lectureNotesInput = document.getElementById("lectureNotes");
     const practiceProblemsInput = document.getElementById("practiceProblems");
@@ -39,7 +43,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const examDifficultySelect = document.getElementById("examDifficulty");
 
     const questionTypesSelect = document.getElementById("questionTypes");
+    const questionTypeHint = document.getElementById("questionTypeHint");
     const modeRadios = document.querySelectorAll('input[name="mode"]');
+    const quizFilterBtns = document.querySelectorAll("#quizFilterRow .quiz-filter-btn");
 
     // PDF 및 URL 퀵 임포트 요소 (강의자료용)
     const pdfFileInput = document.getElementById("pdfFileInput");
@@ -49,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fetchUrlBtn = document.getElementById("fetchUrlBtn");
     const importStatusPill = document.getElementById("importStatusPill");
 
-    // 중급회계1 1~7주차 선택 프리셋 및 요약노트 토글 요소
+    // 중급회계 기말고사 9~13주차 선택 프리셋 및 요약노트 토글 요소
     const loadIaPresetBtn = document.getElementById("loadIaPresetBtn");
     const practiceImportStatusPill = document.getElementById("practiceImportStatusPill");
     const toggleStudyGuideBtn = document.getElementById("toggleStudyGuideBtn");
@@ -118,10 +124,40 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 4. 라디오 버튼 UI 카드 토글
+    function syncQuestionTypeForMode(modeVal) {
+        if (!questionTypesSelect) return;
+        if (modeVal === "theory_only") {
+            questionTypesSelect.value = "multiple_choice";
+            questionTypesSelect.disabled = true;
+            if (questionTypeHint) {
+                questionTypeHint.textContent = "🧠 계산 없는 객관식 이론 전용 모드: 4지선다 객관식으로 자동 고정됨";
+            }
+        } else {
+            questionTypesSelect.disabled = false;
+            if (questionTypeHint) {
+                questionTypeHint.textContent = "계산 없는 객관식 이론 모드 선택 시 자동으로 4지선다 객관식으로 고정됩니다";
+            }
+        }
+    }
+
+    function selectAiModeRadio(targetMode) {
+        modeRadios.forEach(radio => {
+            const card = radio.closest(".radio-card");
+            if (radio.value === targetMode) {
+                radio.checked = true;
+                if (card) card.classList.add("active");
+            } else {
+                if (card) card.classList.remove("active");
+            }
+        });
+        syncQuestionTypeForMode(targetMode);
+    }
+
     modeRadios.forEach(radio => {
         radio.addEventListener("change", () => {
             document.querySelectorAll(".radio-card").forEach(c => c.classList.remove("active"));
             radio.closest(".radio-card").classList.add("active");
+            syncQuestionTypeForMode(radio.value);
         });
     });
 
@@ -409,8 +445,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 4-3. 원가회계 기말고사 (6장 기초 + 7~11장 시험범위) 챕터 선택 핸들러
+    // 4-3. 중급회계 기말고사 (9~13주차 시험범위) 주차 및 풀이 모드 선택 핸들러
     const costChapterChips = document.querySelectorAll("#costChapterChips .week-chip");
+    const readWeekNotesBtn = document.getElementById("readWeekNotesBtn");
+    const instantPracticeExamBtn = document.getElementById("instantPracticeExamBtn");
+    const selectedWeekNotesPanel = document.getElementById("selectedWeekNotesPanel");
+    const selectedWeekNotesTitle = document.getElementById("selectedWeekNotesTitle");
+    const selectedWeekNotesBody = document.getElementById("selectedWeekNotesBody");
+    const closeWeekNotesBtn = document.getElementById("closeWeekNotesBtn");
+    const startInstantFromNotesBtn = document.getElementById("startInstantFromNotesBtn");
+    const blockPresetBtns = document.querySelectorAll(".block-preset-btn");
+
+    function getCountAttrForFilter(filterMode) {
+        if (filterMode === "lms_only") return "lms";
+        if (filterMode === "calc_only") return "calc";
+        if (filterMode === "theory_only") return "theory";
+        return "all";
+    }
 
     function getSelectedIaWeeks() {
         const allChip = Array.from(costChapterChips).find(c => c.dataset.week === "all");
@@ -424,6 +475,99 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         return selected.length > 0 ? selected : ["all"];
+    }
+
+    function getSelectedQuizCount(filterOverride) {
+        const filterMode = filterOverride || currentQuizFilter;
+        const countKey = getCountAttrForFilter(filterMode);
+        const allChip = Array.from(costChapterChips).find(c => c.dataset.week === "all");
+        if (allChip && allChip.classList.contains("active")) {
+            return parseInt(allChip.dataset[countKey] || "0", 10);
+        }
+        let sum = 0;
+        costChapterChips.forEach(chip => {
+            if (chip.dataset.week !== "all" && chip.classList.contains("active")) {
+                sum += parseInt(chip.dataset[countKey] || "0", 10);
+            }
+        });
+        return sum;
+    }
+
+    function updatePresetModeUI() {
+        const countKey = getCountAttrForFilter(currentQuizFilter);
+
+        costChapterChips.forEach(chip => {
+            const base = chip.dataset.baseLabel;
+            const cnt = chip.dataset[countKey];
+            if (base && cnt !== undefined) {
+                chip.textContent = `${base} · ${cnt}문항`;
+            }
+        });
+
+        blockPresetBtns.forEach(btn => {
+            const base = btn.dataset.baseLabel;
+            const cnt = btn.dataset[countKey];
+            if (base && cnt !== undefined) {
+                btn.textContent = `${base} · ${cnt}문항`;
+            }
+        });
+
+        const selectedCnt = getSelectedQuizCount(currentQuizFilter);
+        if (instantPracticeExamBtn && !instantPracticeExamBtn.disabled) {
+            if (currentQuizFilter === "lms_only") {
+                instantPracticeExamBtn.textContent = `⭐ [Step 2] 선택한 범위 실제 LMS 퀴즈·과제만 0.1초 즉시 풀기 (${selectedCnt}문항)`;
+            } else if (currentQuizFilter === "calc_only") {
+                instantPracticeExamBtn.textContent = `🔢 [Step 2] 선택한 범위 교안 예제·계산만 0.1초 즉시 풀기 (${selectedCnt}문항)`;
+            } else if (currentQuizFilter === "theory_only") {
+                instantPracticeExamBtn.textContent = `🧠 [Step 2] 선택한 범위 계산 없는 이론 객관식 즉시 풀기 (${selectedCnt}문항)`;
+            } else {
+                instantPracticeExamBtn.textContent = `⚡ [Step 2] 선택한 범위 실전문제 0.1초 즉시 풀기 (${selectedCnt}문항)`;
+            }
+        }
+
+        if (startInstantFromNotesBtn) {
+            if (currentQuizFilter === "lms_only") {
+                startInstantFromNotesBtn.textContent = `⭐ 이 범위 실제 LMS 퀴즈·과제만 바로 풀기 (${selectedCnt}문항)`;
+            } else if (currentQuizFilter === "calc_only") {
+                startInstantFromNotesBtn.textContent = `🔢 이 범위 교안 예제·계산만 바로 풀기 (${selectedCnt}문항)`;
+            } else if (currentQuizFilter === "theory_only") {
+                startInstantFromNotesBtn.textContent = `🧠 이 범위 이론 객관식만 바로 풀기 (${selectedCnt}문항)`;
+            } else {
+                startInstantFromNotesBtn.textContent = `⚡ 다 읽었어요! 이 범위 문제 바로 풀기 (${selectedCnt}문항)`;
+            }
+        }
+    }
+
+    function setQuizFilter(newFilter, syncAiMode = true) {
+        currentQuizFilter = ["all", "lms_only", "calc_only", "theory_only"].includes(newFilter) ? newFilter : "all";
+        quizFilterBtns.forEach(btn => {
+            if (btn.dataset.filter === currentQuizFilter) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+        updatePresetModeUI();
+
+        if (syncAiMode) {
+            if (currentQuizFilter === "lms_only") {
+                selectAiModeRadio("lms_only");
+            } else if (currentQuizFilter === "calc_only") {
+                selectAiModeRadio("calc_only");
+            } else if (currentQuizFilter === "theory_only") {
+                selectAiModeRadio("theory_only");
+            } else {
+                selectAiModeRadio("hit_focus");
+            }
+        }
+    }
+
+    if (quizFilterBtns.length > 0) {
+        quizFilterBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                setQuizFilter(btn.dataset.filter, true);
+            });
+        });
     }
 
     if (costChapterChips.length > 0) {
@@ -445,23 +589,26 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (allChip) allChip.classList.add("active");
                     }
                 }
+                updatePresetModeUI();
             });
         });
     }
 
-    async function loadIntermediateAccountingPreset(weeksToLoad) {
+    async function loadIntermediateAccountingPreset(weeksToLoad, filterOverride) {
+        const quizFilter = filterOverride || currentQuizFilter;
         if (loadIaPresetBtn) {
             loadIaPresetBtn.disabled = true;
             loadIaPresetBtn.textContent = "⏳ 선택 범위 자료 불러오는 중...";
         }
-        showPracticeImportStatus("📚 원가회계 기말고사 선택 범위 핵심 요약 & 실전문제 세팅 중...", "loading");
+        showPracticeImportStatus("📚 중급회계 기말고사 선택 범위 핵심 요약 & 실전문제 세팅 중...", "loading");
 
         try {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    weeks: weeksToLoad || getSelectedIaWeeks()
+                    weeks: weeksToLoad || getSelectedIaWeeks(),
+                    quiz_filter: quizFilter
                 })
             });
             const data = await resp.json();
@@ -481,8 +628,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 questionTypesSelect.value = "multiple_choice";
             }
 
+            if (quizFilter === "lms_only") {
+                selectAiModeRadio("lms_only");
+            } else if (quizFilter === "calc_only") {
+                selectAiModeRadio("calc_only");
+            } else if (quizFilter === "theory_only") {
+                selectAiModeRadio("theory_only");
+            }
+
+            const modeBadge = data.filter_label ? ` [${data.filter_label}]` : "";
             showPracticeImportStatus(
-                `🎉 [${data.week_label}] 핵심요약 + 실전문제(${data.quiz_count}문항) 세팅 완료! [Step 2: 즉시 풀기] 또는 하단 'AI 실전 모의고사 생성'을 누르세요.`,
+                `🎉 [${data.week_label}]${modeBadge} 핵심요약 + 실전문제(${data.quiz_count}문항) 세팅 완료! [Step 2: 즉시 풀기] 또는 하단 'AI 실전 모의고사 생성'을 누르세요.`,
                 "success"
             );
         } catch (err) {
@@ -494,15 +650,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
     }
-
-    const readWeekNotesBtn = document.getElementById("readWeekNotesBtn");
-    const instantPracticeExamBtn = document.getElementById("instantPracticeExamBtn");
-    const selectedWeekNotesPanel = document.getElementById("selectedWeekNotesPanel");
-    const selectedWeekNotesTitle = document.getElementById("selectedWeekNotesTitle");
-    const selectedWeekNotesBody = document.getElementById("selectedWeekNotesBody");
-    const closeWeekNotesBtn = document.getElementById("closeWeekNotesBtn");
-    const startInstantFromNotesBtn = document.getElementById("startInstantFromNotesBtn");
-    const blockPresetBtns = document.querySelectorAll(".block-preset-btn");
 
     // 추천 블록 버튼 클릭 시 해당 챕터 칩 자동 선택 + 요약노트 즉시 열기
     if (blockPresetBtns.length > 0) {
@@ -518,10 +665,13 @@ document.addEventListener("DOMContentLoaded", () => {
                         chip.classList.remove("active");
                     }
                 });
+                updatePresetModeUI();
                 await openSelectedWeekNotes(targetWeeks);
             });
         });
     }
+
+    updatePresetModeUI();
 
     function formatNotesToHtml(rawText) {
         const escaped = rawText
@@ -542,13 +692,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 const highlighted = t
                     .replace(/(★[^:：\n]+[:：]?)/g, '<span class="note-star">$1</span>')
                     .replace(/('[^']+')/g, '<strong class="note-quote">$1</strong>');
+                if (t.startsWith("💡")) {
+                    return `<div class="note-callout note-why">${highlighted}</div>`;
+                }
+                if (t.startsWith("🧭")) {
+                    return `<div class="note-callout note-recipe">${highlighted}</div>`;
+                }
+                if (t.startsWith("⚡")) {
+                    return `<div class="note-callout note-compare">${highlighted}</div>`;
+                }
+                if (t.startsWith("🚨")) {
+                    return `<div class="note-callout note-trap">${highlighted}</div>`;
+                }
                 return `<div class="note-bullet">${highlighted}</div>`;
             })
             .join("");
     }
 
-    async function openSelectedWeekNotes(weeksOverride) {
+    async function openSelectedWeekNotes(weeksOverride, filterOverride) {
         const weeks = weeksOverride || getSelectedIaWeeks();
+        const quizFilter = filterOverride || currentQuizFilter;
         if (readWeekNotesBtn) {
             readWeekNotesBtn.disabled = true;
             readWeekNotesBtn.textContent = "⏳ 핵심요약 불러오는 중...";
@@ -557,7 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ weeks })
+                body: JSON.stringify({ weeks, quiz_filter: quizFilter })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success) throw new Error(data.error || "요약 로드 실패");
@@ -567,13 +730,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.subject && subjectNameInput) subjectNameInput.value = data.subject;
 
             if (selectedWeekNotesPanel && selectedWeekNotesBody) {
-                selectedWeekNotesTitle.textContent = `📖 [${data.week_label}] 핵심 개념 & 말바꾸기 포인트 요약 (실전문제 ${data.quiz_count}문항 대기 중)`;
+                const modeSuffix = data.filter_label ? ` · ${data.filter_label}` : "";
+                selectedWeekNotesTitle.textContent = `📖 [${data.week_label}${modeSuffix}] 핵심 개념 & 말바꾸기 포인트 요약 (${data.quiz_count}문항 대기 중)`;
                 const cardsHtml = (data.week_notes_list || []).map(item => `
                     <div class="week-note-card">
                         <div class="week-note-card-head">
                             <span class="week-note-badge">${item.week}</span>
                             <strong>${item.title}</strong>
-                            <span class="week-note-qcount">기출·예상 ${item.quiz_count}문항</span>
+                            <span class="week-note-qcount">${data.filter_label || "기출·예상"} ${item.quiz_count}문항</span>
                         </div>
                         <div class="week-note-card-content">
                             ${formatNotesToHtml(item.lecture_notes)}
@@ -584,6 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 selectedWeekNotesPanel.classList.remove("hidden");
                 selectedWeekNotesPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
+            updatePresetModeUI();
             showPracticeImportStatus(`📖 [${data.week_label}] 핵심요약 노트가 열렸습니다! 눈으로 스캔한 뒤 [Step 2: 즉시 풀기]를 눌러보세요.`, "success");
         } catch (err) {
             showPracticeImportStatus(`❌ 요약 불러오기 오류: ${err.message}`, "error");
@@ -595,21 +760,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function launchInstantPracticeExam(weeksOverride) {
+    async function launchInstantPracticeExam(weeksOverride, filterOverride) {
         const weeks = weeksOverride || getSelectedIaWeeks();
+        const quizFilter = filterOverride || currentQuizFilter;
         if (instantPracticeExamBtn) {
             instantPracticeExamBtn.disabled = true;
-            instantPracticeExamBtn.textContent = "⚡ 실전 기출문제 세팅 중...";
+            instantPracticeExamBtn.textContent = "⚡ 실전 문제 세팅 중...";
         }
         try {
             const resp = await fetch("/api/load-preset", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ weeks })
+                body: JSON.stringify({ weeks, quiz_filter: quizFilter })
             });
             const data = await resp.json();
             if (!resp.ok || !data.success || !data.instant_exam) {
                 throw new Error(data.error || "기출문제 로드 실패");
+            }
+            if (!data.instant_exam.questions || data.instant_exam.questions.length === 0) {
+                throw new Error("선택한 조건에 해당하는 문항이 없습니다.");
             }
             lectureNotesInput.value = data.lecture_notes;
             practiceProblemsInput.value = data.practice_problems;
@@ -623,8 +792,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (instantPracticeExamBtn) {
                 instantPracticeExamBtn.disabled = false;
-                instantPracticeExamBtn.textContent = "⚡ [Step 2] 선택한 범위 Dongwonlab·기출연습 0.1초 즉시 풀기";
             }
+            updatePresetModeUI();
         }
     }
 
@@ -635,11 +804,21 @@ document.addEventListener("DOMContentLoaded", () => {
         instantPracticeExamBtn.addEventListener("click", () => launchInstantPracticeExam());
     }
     if (startInstantFromNotesBtn) {
-        startInstantFromNotesBtn.addEventListener("click", () => launchInstantPracticeExam());
+        startInstantFromNotesBtn.addEventListener("click", () => {
+            if (selectedWeekNotesPanel) {
+                selectedWeekNotesPanel.classList.remove("reader-fullscreen");
+            }
+            document.body.classList.remove("reader-fs-lock");
+            syncFullscreenButtons();
+            launchInstantPracticeExam();
+        });
     }
     if (closeWeekNotesBtn && selectedWeekNotesPanel) {
         closeWeekNotesBtn.addEventListener("click", () => {
+            selectedWeekNotesPanel.classList.remove("reader-fullscreen");
+            document.body.classList.remove("reader-fs-lock");
             selectedWeekNotesPanel.classList.add("hidden");
+            syncFullscreenButtons();
         });
     }
 
@@ -655,15 +834,124 @@ document.addEventListener("DOMContentLoaded", () => {
             studyGuidePanel.classList.toggle("hidden");
             if (!studyGuidePanel.classList.contains("hidden")) {
                 studyGuidePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                studyGuidePanel.classList.remove("reader-fullscreen");
+                document.body.classList.remove("reader-fs-lock");
+                syncFullscreenButtons();
             }
         });
     }
 
     if (closeStudyGuideBtn && studyGuidePanel) {
         closeStudyGuideBtn.addEventListener("click", () => {
+            studyGuidePanel.classList.remove("reader-fullscreen");
+            document.body.classList.remove("reader-fs-lock");
             studyGuidePanel.classList.add("hidden");
+            syncFullscreenButtons();
         });
     }
+
+    // 4-4. 눈 편한 e-book 노트 리더기 컨트롤 (배경 테마 · 글자 크기 · 전체화면)
+    const eyeReaders = document.querySelectorAll(".eye-reader");
+    const readerThemeBtns = document.querySelectorAll(".reader-theme-btn");
+    const readerFontDecBtns = document.querySelectorAll(".reader-font-dec");
+    const readerFontIncBtns = document.querySelectorAll(".reader-font-inc");
+    const readerFontLabels = document.querySelectorAll(".reader-font-label");
+    const readerFsBtns = document.querySelectorAll(".reader-fs-btn");
+
+    const FONT_SIZES = [15, 17, 18, 20, 22, 24];
+    let readerTheme = localStorage.getItem("examMasterReaderTheme") || "paper";
+    let readerFontSize = parseInt(localStorage.getItem("examMasterReaderFontSize") || "18", 10);
+    if (!FONT_SIZES.includes(readerFontSize)) readerFontSize = 18;
+
+    function applyReaderPreferences() {
+        eyeReaders.forEach(panel => {
+            panel.classList.remove("reader-theme-paper", "reader-theme-sepia", "reader-theme-dark");
+            panel.classList.add(`reader-theme-${readerTheme}`);
+            panel.style.setProperty("--reader-font-size", `${readerFontSize}px`);
+        });
+        readerThemeBtns.forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.readerTheme === readerTheme);
+        });
+        readerFontLabels.forEach(lbl => {
+            lbl.textContent = `${readerFontSize}px`;
+        });
+    }
+
+    function syncFullscreenButtons() {
+        readerFsBtns.forEach(btn => {
+            const target = document.getElementById(btn.dataset.fsTarget);
+            const isFs = target && target.classList.contains("reader-fullscreen");
+            btn.textContent = isFs ? "⤡ 원래 크기" : "⛶ 큰 화면";
+            btn.classList.toggle("active", Boolean(isFs));
+        });
+    }
+
+    readerThemeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            readerTheme = btn.dataset.readerTheme || "paper";
+            localStorage.setItem("examMasterReaderTheme", readerTheme);
+            applyReaderPreferences();
+        });
+    });
+
+    readerFontDecBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const idx = FONT_SIZES.indexOf(readerFontSize);
+            if (idx > 0) {
+                readerFontSize = FONT_SIZES[idx - 1];
+                localStorage.setItem("examMasterReaderFontSize", String(readerFontSize));
+                applyReaderPreferences();
+            }
+        });
+    });
+
+    readerFontIncBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const idx = FONT_SIZES.indexOf(readerFontSize);
+            if (idx >= 0 && idx < FONT_SIZES.length - 1) {
+                readerFontSize = FONT_SIZES[idx + 1];
+                localStorage.setItem("examMasterReaderFontSize", String(readerFontSize));
+                applyReaderPreferences();
+            }
+        });
+    });
+
+    readerFsBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const target = document.getElementById(btn.dataset.fsTarget);
+            if (!target) return;
+            const willExpand = !target.classList.contains("reader-fullscreen");
+            eyeReaders.forEach(p => p.classList.remove("reader-fullscreen"));
+            if (willExpand) {
+                target.classList.add("reader-fullscreen");
+                document.body.classList.add("reader-fs-lock");
+                target.scrollTop = 0;
+            } else {
+                document.body.classList.remove("reader-fs-lock");
+            }
+            syncFullscreenButtons();
+        });
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            let hadFs = false;
+            eyeReaders.forEach(p => {
+                if (p.classList.contains("reader-fullscreen")) {
+                    p.classList.remove("reader-fullscreen");
+                    hadFs = true;
+                }
+            });
+            if (hadFs) {
+                document.body.classList.remove("reader-fs-lock");
+                syncFullscreenButtons();
+            }
+        }
+    });
+
+    applyReaderPreferences();
+    syncFullscreenButtons();
 
     function showPracticeImportStatus(msg, type) {
         if (!practiceImportStatusPill) return;
@@ -689,24 +977,57 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // 5. [원가회계 기말고사 7~11장 시험범위 1초 만에 불러오기] 상단 버튼
+    // 5. 상단 히어로 원클릭 바로 풀기 버튼들
     if (loadSampleBtn) {
         loadSampleBtn.addEventListener("click", async () => {
-            const finalScope = ["7장", "8장", "9장", "10장", "11장"];
             costChapterChips.forEach(c => {
-                if (finalScope.includes(c.dataset.week)) c.classList.add("active");
+                if (c.dataset.week === "all") c.classList.add("active");
                 else c.classList.remove("active");
             });
-            await openSelectedWeekNotes(finalScope);
+            updatePresetModeUI();
+            await openSelectedWeekNotes(["all"]);
 
             loadSampleBtn.style.background = "rgba(16, 185, 129, 0.25)";
             loadSampleBtn.style.color = "#34d399";
-            loadSampleBtn.innerHTML = "<span>✅ 원가회계 기말고사 (7~11장 58문항) 노트 &amp; 족보 오픈 완료!</span>";
+            loadSampleBtn.innerHTML = "<span>✅ 중급회계 기말고사 (9~13주차) 노트 &amp; 족보 오픈 완료!</span>";
             setTimeout(() => {
                 loadSampleBtn.style.background = "";
                 loadSampleBtn.style.color = "";
-                loadSampleBtn.innerHTML = "<span>⚡ 원가회계 기말고사 (7~11장 시험범위) 1초 만에 불러오기</span>";
+                loadSampleBtn.innerHTML = "<span>⚡ 중급회계 기말고사 (9~13주차 전범위) 1초 만에 불러오기</span>";
             }, 2500);
+        });
+    }
+
+    if (quickLmsOnlyBtn) {
+        quickLmsOnlyBtn.addEventListener("click", async () => {
+            costChapterChips.forEach(c => {
+                if (c.dataset.week === "all") c.classList.add("active");
+                else c.classList.remove("active");
+            });
+            setQuizFilter("lms_only", true);
+            await launchInstantPracticeExam(["all"], "lms_only");
+        });
+    }
+
+    if (quickCalcOnlyBtn) {
+        quickCalcOnlyBtn.addEventListener("click", async () => {
+            costChapterChips.forEach(c => {
+                if (c.dataset.week === "all") c.classList.add("active");
+                else c.classList.remove("active");
+            });
+            setQuizFilter("calc_only", true);
+            await launchInstantPracticeExam(["all"], "calc_only");
+        });
+    }
+
+    if (quickTheoryOnlyBtn) {
+        quickTheoryOnlyBtn.addEventListener("click", async () => {
+            costChapterChips.forEach(c => {
+                if (c.dataset.week === "all") c.classList.add("active");
+                else c.classList.remove("active");
+            });
+            setQuizFilter("theory_only", true);
+            await launchInstantPracticeExam(["all"], "theory_only");
         });
     }
 
@@ -716,9 +1037,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const lectureNotes = lectureNotesInput.value.trim();
         const practiceProblems = practiceProblemsInput.value.trim();
-        const subjectName = subjectNameInput.value.trim() || "중급회계1 중간고사 모의평가";
+        const subjectName = subjectNameInput.value.trim() || "중급회계 기말고사 (9~13주차) 모의평가";
         const selectedMode = document.querySelector('input[name="mode"]:checked').value;
-        const questionTypes = questionTypesSelect.value;
+        const questionTypes = (selectedMode === "theory_only") ? "multiple_choice" : questionTypesSelect.value;
         const difficulty = examDifficultySelect ? examDifficultySelect.value : "hard";
 
         // 사용자가 자유롭게 입력한 문항 수 (기본 10, 범위 1~50)
@@ -737,15 +1058,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!lectureNotes && !practiceProblems) {
-            alert("상단 [선택 주차 강의요약 + 적중 예상족보 불러오기] 버튼을 누르거나 강의 자료를 입력해 주세요!");
+            alert("상단 [Step 3: 하단 입력창에 세팅] 버튼을 누르거나 강의 자료를 입력해 주세요!");
             return;
         }
 
-        const diffLabel = (difficulty === "hard") ? "🔥실전 중간고사(말바꾸기 함정+계산)" : (difficulty === "standard" ? "📚표준 중간고사" : "🌱기본 점검");
+        const modeLabelMap = {
+            hit_focus: "🎯 족보·교안 적중 모드",
+            comprehensive: "📚 전범위 심화 모드",
+            lms_only: "⭐ 실제 LMS 퀴즈·연습문제 집중 모드",
+            calc_only: "🔢 교안 예제·계산/분개 집중 모드",
+            theory_only: "🧠 계산 없는 객관식 이론 전용 모드"
+        };
+        const modeLabel = modeLabelMap[selectedMode] || "실전 모드";
         const timeMsg = (timeLimitMinutes === 0) ? "무제한 연습 모드" : `${timeLimitMinutes}분 제한`;
         showLoading(
-            "AI 수석 출제위원이 중급회계1 실전 시험 문제를 출제하고 있습니다...",
-            `[${subjectName}] ${diffLabel} | ${questionCount}문항 (${timeMsg}) K-IFRS 기준서 말바꾸기 및 사례 모의고사를 구성 중입니다.`
+            "AI 수석 출제위원이 중급회계 실전 시험 문제를 출제하고 있습니다...",
+            `[${subjectName}] ${modeLabel} | ${questionCount}문항 (${timeMsg}) 맞춤형 모의고사를 구성 중입니다.`
         );
 
         // 대용량 PDF 텍스트(5만 자 초과)의 경우 전 범위를 균등 샘플링하여 전송 용량 및 AI 응답 속도 최적화
@@ -796,7 +1124,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 7. 실전 시험 세션 시작
     function startExamSession(exam) {
-        examSubjectPill.textContent = exam.subject || "중간고사";
+        examSubjectPill.textContent = exam.subject || "중급회계 기말고사";
         examTitleText.textContent = exam.exam_title || "실전 모의고사";
         
         // 시간 설정 (0: 무제한 모드)
@@ -1064,7 +1392,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const wrongItems = gradedQuestions.filter(g => !g.is_correct);
         let aiPrescription = "";
         if (wrongItems.length === 0) {
-            aiPrescription = `🎉 완벽합니다! 총 ${totalQuestions}문항을 모두 맞혀 100점(${grade})을 달성하셨습니다. 원가회계 기말고사 6~11장 핵심 개념과 다단계 계산 응용력이 모두 만점 수준입니다!`;
+            aiPrescription = `🎉 완벽합니다! 총 ${totalQuestions}문항을 모두 맞혀 100점(${grade})을 달성하셨습니다. 중급회계 기말고사 9~13주차(유형·무형·차입원가·손상·재고자산) K-IFRS 핵심 개념과 계산·분개 응용력이 모두 만점 수준입니다!`;
         } else {
             const weakTags = [];
             wrongItems.forEach(w => {

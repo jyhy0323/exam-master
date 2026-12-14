@@ -10,7 +10,7 @@
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.svg') }}">
-    <title>원가회계 기말고사 100점 마스터 (6~11장 + Dongwonlab) | Exam Master</title>
+    <title>중급회계 기말고사 100점 마스터 (9~13주차 전범위) | Exam Master</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- 브라우저 직접 PDF 추출 엔진 (대용량 PDF 업로드 시 Failed to fetch / 4.5MB 제한 완벽 해결) -->
@@ -24,7 +24,7 @@
                 <span class="brand-icon">🎓</span>
                 <div class="brand-text">
                     <span class="brand-title">EXAM MASTER</span>
-                    <span class="brand-sub">원가회계 기말고사 &amp; 회계 전공 실전 마스터</span>
+                    <span class="brand-sub">중급회계 기말고사 (9~13주차) 실전 마스터</span>
                 </div>
             </div>
             <div class="nav-status">
@@ -39,84 +39,106 @@
              ================================================================= -->
         <section id="setupView" class="view-section active">
             <div class="setup-hero">
-                <span class="hero-badge">🔥 원가회계 기말고사 (6장 기초 + 7~11장 전범위) 100점 대비</span>
-                <h1 class="hero-title">교안 개념·예제 + 연습문제 35선 + Dongwonlab 18선<br><span class="gradient-text">단계별 검산 풀이 &amp; 함정 족보</span>로 끝냅니다</h1>
-                <p class="hero-desc">6장(필수 기초)부터 7~11장(공손·결합·부문·ABC·표준원가)까지 강의안 전 범위 요약과 CPA·세무사 기출 연습문제, Dongwonlab 퀴즈를 원클릭으로 완벽 정복하세요.</p>
+                <span class="hero-badge">🔥 중급회계 기말고사 (9~13주차 전범위 · 12월 18일 시험 대비) 100점 마스터</span>
+                <h1 class="hero-title">9~13주차 교안 전범위 + 실제 LMS 퀴즈·과제 27선 + 예제·이론 75선<br><span class="gradient-text">총 102문항 검산 풀이 &amp; 말바꾸기 족보</span>로 끝냅니다</h1>
+                <p class="hero-desc">유형자산·무형자산·차입원가·자산손상·재고자산 강의안 전 범위와 실제 9주차 수업퀴즈 10문항, 4·5·7장 LMS 연습문제 17문항까지 원클릭으로 완벽 정복하세요.</p>
                 
                 <div class="hero-action-row">
                     <button type="button" id="loadSampleBtn" class="btn-sample">
-                        <span>⚡ 원가회계 기말고사 (7~11장 시험범위) 1초 만에 불러오기</span>
+                        <span>⚡ 중급회계 기말고사 (9~13주차 전범위) 1초 만에 불러오기</span>
+                    </button>
+                    <button type="button" id="quickLmsOnlyBtn" class="btn-sample btn-dongwonlab-quick">
+                        <span>⭐ 실제 LMS 퀴즈·연습문제만 바로 풀기 (27문항)</span>
+                    </button>
+                    <button type="button" id="quickTheoryOnlyBtn" class="btn-sample btn-theory-quick">
+                        <span>🧠 계산 없는 객관식 이론만 바로 풀기 (47문항)</span>
+                    </button>
+                    <button type="button" id="quickCalcOnlyBtn" class="btn-sample btn-guide-toggle">
+                        <span>🔢 교안 예제·계산/분개만 바로 풀기 (55문항)</span>
                     </button>
                     <button type="button" id="toggleStudyGuideBtn" class="btn-sample btn-guide-toggle">
-                        <span>📖 6~11장 핵심 공식 &amp; 말바꾸기 O/X 함정표 보기</span>
+                        <span>📖 9~13주차 핵심 공식 &amp; 말바꾸기 O/X 함정표 보기</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 모바일/웹 내장 초압축 요약노트 & 말문제 함정 O/X 리더기 (토글) -->
-            <div id="studyGuidePanel" class="study-guide-panel hidden">
-                <div class="study-guide-header">
-                    <div>
-                        <h3>🔥 원가회계 기말고사 (6장 기초 + 7~11장) 10분 컷 핵심 공식 &amp; 함정 족보</h3>
-                        <p>강의안 6~11장 PDF 전 범위 + Dongwonlab 18문항 + CPA/세무사 기출 35문항 100% 반영</p>
+            <!-- 모바일/웹 내장 초압축 요약노트 & 말문제 함정 O/X 리더기 (눈 편한 e-book 리더) -->
+            <div id="studyGuidePanel" class="study-guide-panel eye-reader reader-theme-paper hidden">
+                <div class="study-guide-header reader-toolbar-header">
+                    <div class="reader-title-block">
+                        <h3>🔥 중급회계 기말고사 (9~13주차) 10분 컷 핵심 공식 &amp; 함정 족보</h3>
+                        <p>9~13주차 강의안 PDF(텍스트 + 이미지 슬라이드 170여 장) + 실제 9주차 LMS 퀴즈 10선 + 4·5·7장 연습문제 17선 = 총 102문항 검산 완료</p>
                     </div>
-                    <button type="button" id="closeStudyGuideBtn" class="btn-close-guide">✕ 닫기</button>
+                    <div class="reader-controls">
+                        <div class="reader-theme-group" role="group" aria-label="배경 테마 선택">
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn active" data-reader-theme="paper" title="눈이 편한 미색 종이 배경">📜 종이</button>
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="sepia" title="블루라이트 줄인 따뜻한 세피아 배경">🌿 세피아</button>
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="dark" title="저조도 소프트 다크 배경">🌙 다크</button>
+                        </div>
+                        <div class="reader-font-group" role="group" aria-label="글자 크기 조절">
+                            <button type="button" class="reader-ctrl-btn reader-font-dec" title="글자 작게">가-</button>
+                            <span class="reader-font-label">18px</span>
+                            <button type="button" class="reader-ctrl-btn reader-font-inc" title="글자 크게">가+</button>
+                        </div>
+                        <button type="button" class="reader-ctrl-btn reader-fs-btn" data-fs-target="studyGuidePanel" title="전체화면으로 크게 보기">⛶ 큰 화면</button>
+                        <button type="button" id="closeStudyGuideBtn" class="btn-close-guide">✕ 닫기</button>
+                    </div>
                 </div>
                 <div class="study-guide-body">
                     <div class="guide-section">
-                        <h4>🚨 시험 직전 3분 컷: 무조건 나오는 '원가회계 6~11장 말바꾸기 함정' TOP 12</h4>
+                        <h4>🚨 시험 직전 3분 컷: 무조건 나오는 '중급회계 9~13주차 말바꾸기 함정' TOP 12</h4>
                         <div class="trap-list">
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 직접재료가 공정 초 전량 투입될 때, 기말재공품의 직접재료 완성도는 <strong>가공원가 완성도와 같다</strong>.<br><span class="trap-good">⭕ 정석근거:</span> 공정 초 전량 투입이면 기말재공품 직접재료 완성도는 무조건 <strong>100%</strong>! (가공원가 완성도와 다름) (6장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 제조원가가 상승하는 국면에서 매출총이익과 법인세는 <strong>선입선출법이 가중평균법보다 작다</strong>.<br><span class="trap-good">⭕ 정석근거:</span> 원가 상승 시 FIFO는 싼 기초원가가 매출원가로 가므로 매출원가가 작고, <strong>매출총이익·법인세는 FIFO가 더 크다!</strong> (6장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 품질검사를 <strong>공정 종료 시점</strong>에 하는 경우에도 정상공손원가는 양품과 기말재공품이 나누어 부담한다.<br><span class="trap-good">⭕ 정석근거:</span> 공정 종료 시점 검사에서는 기말재공품이 아직 검사 전이므로 <strong>양품(완성품)만 전액 부담!</strong> (중간 검사에서 기말완성도 ≥ 검사시점일 때만 분담) (7장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>혼합원가계산</strong>에서는 직접재료원가를 종합원가계산, 가공원가를 개별원가계산 방식으로 집계한다.<br><span class="trap-good">⭕ 정석근거:</span> 정반대! 주문별 사양이 다른 <strong>직접재료원가는 개별원가계산</strong>, 공통 작업인 <strong>가공원가는 종합원가계산!</strong> (7장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>순실현가치법(NRV법)</strong>은 분리점에서의 판매가격을 알아야만 적용할 수 있다.<br><span class="trap-good">⭕ 정석근거:</span> 분리점 판매가격이 필요한 건 <strong>분리점판매가치법</strong>! NRV법(=최종판매가치-추가가공원가)은 <strong>분리점 판매가격 몰라도 적용 가능!</strong> (8장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 부산물 <strong>판매시점 인식법</strong>은 부산물에도 결합원가를 배부하며, 순실현가치가 (-)인 것도 부산물이다.<br><span class="trap-good">⭕ 정석근거:</span> 판매시점법은 부산물에 결합원가 <strong>미배부</strong>(주산품 원가 증가)! NRV가 (-)인 생산물은 <strong>작업폐물</strong>(처리원가 가산)! (8장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>단계배부법</strong>은 배부순서를 바꾸어도 결과가 같으며, 배부방법에 따라 지원부문 원가 <strong>총액</strong>이 달라진다.<br><span class="trap-good">⭕ 정석근거:</span> 단계배부법은 <strong>배부순서에 따라 결과가 달라짐!</strong> 어느 배부법이든 생산부문에 배부되는 지원부문 원가 <strong>총액은 동일!</strong> (9장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>이중배부율법</strong>은 상호배부법과만 쓸 수 있고, 최대사용가능량을 <strong>크게</strong> 보고하면 고정원가 배부액이 줄어든다.<br><span class="trap-good">⭕ 정석근거:</span> 모든 배부법과 결합 가능! 고정=<strong>최대사용가능량</strong>, 변동=<strong>실제사용량</strong>! <strong>작게(축소)</strong> 보고해야 고정원가가 줄어듦! (9장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>ABC</strong>는 2단계 배부를 거치지 않으며, <strong>배치수준 원가</strong>는 생산량에 비례하므로 생산량 배부 시 왜곡이 없다.<br><span class="trap-good">⭕ 정석근거:</span> ABC도 자원→활동→제품 <strong>2단계 배부!</strong> 배치수준 원가는 배치 횟수에 비례하므로 생산량 배부 시 <strong>대량 과대·소량 과소 왜곡!</strong> (10장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>TDABC</strong>는 이론상 최대 처리능력으로 원가율을 구하며, 미사용 처리능력 원가는 드러나지 않는다.<br><span class="trap-good">⭕ 정석근거:</span> 휴식·교육을 뺀 <strong>실질 처리능력</strong>으로 나누며, <strong>미사용(유휴) 처리능력 원가를 명시 분리</strong>하는 것이 최대 장점! (10장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 변동제조원가에서 가격차이와 수량차이를 더하면 <strong>고정예산차이</strong>가 된다.<br><span class="trap-good">⭕ 정석근거:</span> 가격차이(①-②) + 수량차이(②-③) = ①-③ = <strong>변동예산차이!</strong> (SQ는 실제 생산량에 허용된 표준투입량) (11장)</div>
-                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>고정제조간접원가</strong>에서도 능률차이가 발생하며, <strong>유리한 차이</strong>는 무조건 생산 효율이 좋아졌다는 뜻이다.<br><span class="trap-good">⭕ 정석근거:</span> 고정OH <strong>능률차이는 항상 0!</strong> 조업도차이는 기준조업도 선택에 따라 변동! 유리한 가격차이도 저품질 재료 때문일 수 있어 원인 확인 필수! (11장)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 회사가 <strong>이미 보유·사용하던 건물</strong>을 철거하고 신축할 때 순철거비용은 <strong>신축 건물의 취득원가</strong>에 가산한다.<br><span class="trap-good">⭕ 정석근거:</span> 사용 중 철거(유형 B)는 기존 건물 BV와 순철거비 모두 <strong>유형자산처분손실(당기손익)</strong>! (취득 목적 즉시 철거만 토지 원가 가산!) (9주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>생산량비례법</strong>으로 기중 취득 자산을 상각할 때도 월할상각을 적용하며, 운휴 중에도 상각해야 한다.<br><span class="trap-good">⭕ 정석근거:</span> 생산량비례법은 <strong>기중 취득 월할상각 안 함 &amp; 운휴 중(생산량 0) 상각 중단!</strong> (반면 정액법 등은 운휴 중에도 계속 상각!) (9주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>재평가모형 → 원가모형</strong> 변경도 최초 적용처럼 소급하지 않으며, 처분 시 <strong>재평가잉여금은 당기손익(처분이익)</strong>으로 재분류한다.<br><span class="trap-good">⭕ 정석근거:</span> 원가→재평가만 비소급(Fresh Start), <strong>재평가→원가는 소급 적용!</strong> 재평가잉여금은 <strong>당기손익 재분류 절대 금지</strong>(이익잉여금 직접 대체만 허용)! (10주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>매각예정비유동자산</strong>은 장부금액과 순공정가치 중 큰 금액으로 측정하며, <strong>임대목적 자산</strong> 판매 시 유형자산처분손익을 인식한다.<br><span class="trap-good">⭕ 정석근거:</span> 매각예정자산은 <strong>Min(장부금액, 순공정가치)</strong> &amp; 상각 중지! 임대목적 자산은 <strong>재고자산 대체 → 매출·매출원가</strong> 총액 인식! (10주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> CNC 공작기계에 필수 통합된 소프트웨어는 <strong>무형자산</strong>이며, 영화·특허 <strong>라이선스 계약</strong>은 리스 기준서(1116호)를 적용한다.<br><span class="trap-good">⭕ 정석근거:</span> 정반대! 하드웨어 필수 통합 소프트웨어(CNC·OS)는 <strong>유형자산</strong>, 무한 복제 가능한 라이선스는 <strong>무형자산 기준서(1038호)</strong>! (10주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 개발단계 6요건 충족 시 과거에 비용 처리한 지출을 <strong>소급 자본화</strong>할 수 있고, 무형자산은 <strong>수익 기초 상각</strong>이 절대 금지된다.<br><span class="trap-good">⭕ 정석근거:</span> 과거 비용 지출은 <strong>소급 자본화 절대 금지!</strong> 무형자산은 계약 만료가 누적 총수익 기준(금광·유료도로)이면 <strong>예외적으로 수익 기초 상각 허용!</strong> (11주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 내용연수 <strong>비한정</strong> 무형자산은 손상 징후가 있을 때만 검사하며, <strong>일부만 자산화</strong>된 무형자산은 재평가모형을 쓸 수 없다.<br><span class="trap-good">⭕ 정석근거:</span> 비한정·미사용 무형자산과 영업권은 <strong>징후 무관 연 1회 의무 손상검사!</strong> 일부만 자산화(또는 정부보조)된 무형자산도 <strong>활성시장 있으면 재평가 가능!</strong> (11주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 하천 수위 상승 등 <strong>필수적 일시 지연</strong> 기간에도 차입원가 자본화를 중단하며, 특정차입금 <strong>일시운용 이자수익</strong>은 금융수익 처리한다.<br><span class="trap-good">⭕ 정석근거:</span> 필수적 일시 지연 및 상당한 기술·관리활동 중에는 <strong>자본화 중단 안 함!</strong> 특정차입금 일시운용 투자수익은 <strong>자본화차입원가에서 차감!</strong> (11주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>완공 후 미상환 특정차입금(기간③)</strong>은 자본화이자율에서 제외하며, 일반차입금 한도는 자본화기간 비율(9/12)을 곱해 축소한다.<br><span class="trap-good">⭕ 정석근거:</span> 완공 후 미상환 특정차입금(기간③)은 <strong>일반차입금으로 전환되어 자본화이자율에 포함!</strong>(기간①②만 제외) 한도는 <strong>당기 전체 실제 일반이자비용 총액!</strong> (12주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> 재평가모형 손상차손은 OCI 잔액과 무관하게 전액 <strong>당기손익</strong> 처리하고, <strong>영업권 손상</strong>도 회복 시 환입한다.<br><span class="trap-good">⭕ 정석근거:</span> 재평가모형 손상도 <strong>과년도 OCI 먼저 제거</strong> 후 잔여액만 PL(처분부대원가 미미 시 손상 미인식)! <strong>영업권 손상차손은 환입 절대 금지!</strong> (12주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>투자부동산</strong>은 공정가치모형에서도 손상차손을 인식하며, 보험 보상금은 손상차손과 <strong>상계</strong>하여 순액 표시한다.<br><span class="trap-good">⭕ 정석근거:</span> 투자부동산은 <strong>원가모형만 손상</strong> 인식! 손상·멸실, 제3자 보상(수취권리 확정 시 PL), 대체자산 취득은 <strong>각각 분리 회계처리!</strong> (12주차)</div>
+                            <div class="trap-item"><span class="trap-bad">❌ 오답함정:</span> <strong>저조업도</strong> 시 단위당 고정제조간접원가 배부액을 높여 재고에 포함하며, <strong>지역·과세방식</strong>이 다르면 다른 단위원가법을 쓸 수 있다.<br><span class="trap-good">⭕ 정석근거:</span> 고정OH는 <strong>정상조업도</strong> 배부(저조업도 미배부→당기비용, 비정상 대량생산 시 단위배부액 감소)! 지역·과세방식 차이만으로 다른 단위원가법 적용 <strong>불가!</strong> (13주차)</div>
                         </div>
                     </div>
                     <div class="guide-section">
                         <h4>🔢 기말고사 100점 직결 핵심 계산 공식 4선</h4>
                         <div class="formula-grid">
                             <div class="formula-box">
-                                <strong>① 종합원가 &amp; 공손 (6~7장)</strong>
+                                <strong>① 유형자산 원가·상각·재평가 (9~10주차)</strong>
                                 <ul>
-                                    <li><strong>WA EUP - FIFO EUP = 기초재공품 환산량</strong></li>
-                                    <li><strong>통과기준 vs 도달기준 차이 = 총공손 × 허용률</strong></li>
-                                    <li>전공정원가 완성도 = 항상 <strong>100%</strong></li>
-                                    <li>혼합원가 = DM 개별 + CC 종합(EUP)</li>
+                                    <li>교환(제공FV): <strong>제공FV + 현금지급 - 현금수취</strong></li>
+                                    <li>교환(취득FV 명백): <strong>취득FV</strong> (현금수수→처분손익)</li>
+                                    <li>기중 연수합계: <strong>전·후 차연도 월할 분할 합산</strong></li>
+                                    <li>비례수정(총·누계 동일비율) vs 총제거(누계=0)</li>
                                 </ul>
                             </div>
                             <div class="formula-box">
-                                <strong>② 결합원가 &amp; 부산물 (8장)</strong>
+                                <strong>② 무형자산 &amp; 차입원가 자본화 (11~12주차)</strong>
                                 <ul>
-                                    <li>NRV = 최종판매가치 - 추가가공원가</li>
-                                    <li>균등이익률: 결합 = (매출×전체원가율) - 추가가공</li>
-                                    <li>추가가공: <strong>증분수익 &gt; 증분원가</strong> (결합원가 무시!)</li>
-                                    <li>부산물 생산시점법: <strong>결합원가 - 부산물 NRV</strong></li>
+                                    <li>특정차입금: <strong>실제이자(교집합) - 일시운용수익</strong></li>
+                                    <li>일반차입금: <strong>(평균지출 - 특정평균) × 자본화이자율</strong></li>
+                                    <li>자본화 한도: <strong>당기 실제 일반차입금 총이자비용</strong></li>
+                                    <li>전기 누적지출액도 차기 평균지출액에 포함!</li>
                                 </ul>
                             </div>
                             <div class="formula-box">
-                                <strong>③ 부문배부 &amp; ABC·TDABC (9~10장)</strong>
+                                <strong>③ 자산손상·CGU·영업권 (12주차)</strong>
                                 <ul>
-                                    <li>상호배부: S₁ = 자체 + b·S₂, S₂ = 자체 + a·S₁</li>
-                                    <li>이중배부율: <strong>변동=실제사용량, 고정=최대사용가능량</strong></li>
-                                    <li>TDABC 원가율 = 공급원가 ÷ <strong>실질 처리능력</strong></li>
-                                    <li>미사용 원가 = (실질처리능력 - 사용시간) × 원가율</li>
+                                    <li>회수가능액 = <strong>Max(순공정가치, 사용가치)</strong></li>
+                                    <li>환입 한도 = <strong>손상 미인식 시 미상각 장부금액</strong></li>
+                                    <li>CGU 손상: <strong>① 영업권 우선 → ② 타자산 비례</strong></li>
+                                    <li>CGU 환입 초과분 → <strong>타자산 장부비례 2차 배분</strong></li>
                                 </ul>
                             </div>
                             <div class="formula-box">
-                                <strong>④ 표준원가 8대 차이분석 (11장)</strong>
+                                <strong>④ 재고자산 귀속 &amp; 단위원가 (13주차)</strong>
                                 <ul>
-                                    <li>변동: ① AP×AQ | ② SP×AQ | ③ SP×SQ</li>
-                                    <li>가격(임률·소비)=①-② / 수량(능률)=②-③</li>
-                                    <li>고정OH: ① 실제 | ② 고정예산 | ③ 표준율×SQ</li>
-                                    <li>예산차이=①-② / 조업도차이=②-③ (능률=0)</li>
+                                    <li>포함: <strong>FOB선적지(매입)·FOB도착지(판매)·미판매적송·미통보시송·담보</strong></li>
+                                    <li>FIFO: <strong>실지재고조사법 = 계속기록법 항상 동일</strong></li>
+                                    <li>단가상승 기말재고·순이익: <strong>FIFO &gt; 이동평균 &gt; 총평균</strong></li>
+                                    <li>단가상승 매출원가: <strong>총평균 &gt; 이동평균 &gt; FIFO</strong></li>
                                 </ul>
                             </div>
                         </div>
@@ -129,38 +151,53 @@
                 <div class="form-row">
                     <div class="form-group flex-1">
                         <label for="subjectName">📚 과목명 / 시험 범위</label>
-                        <input type="text" id="subjectName" placeholder="예: 원가회계 기말고사 (6장 기초 + 7~11장 전범위)" value="원가회계 기말고사 (6장 기초 + 7~11장 전범위)">
+                        <input type="text" id="subjectName" placeholder="예: 중급회계 기말고사 (9~13주차 전범위)" value="중급회계 기말고사 (9~13주차 전범위)">
                     </div>
                 </div>
 
-                <!-- ★ 원가회계 기말고사 3단계 블록 학습기 ★ -->
+                <!-- ★ 중급회계 기말고사 3단계 블록 학습기 ★ -->
                 <div class="preset-selector-card">
                     <div class="preset-selector-header">
                         <div>
-                            <h4 id="presetCardTitle">⚡ 원가회계 기말고사 (6장 기초 + 7~11장 전범위) 3단계 격파 학습기</h4>
-                            <p id="presetCardDesc">6장 기초부터 7~11장 기출 연습문제 35선 + Dongwonlab 18선 + 교안 개념·예제 19선(총 72문항)! <strong>① 범위 선택 ➔ ② 핵심요약 노트 읽기 ➔ ③ 실전문제 즉시 풀고 채점</strong></p>
+                            <h4 id="presetCardTitle">⚡ 중급회계 기말고사 (9~13주차 전범위) 3단계 격파 학습기</h4>
+                            <p id="presetCardDesc">9~13주차 교안 75선 + 실제 9주차 LMS 퀴즈 10선 + 4·5·7장 연습문제 17선(총 102문항)! <strong>① 범위 선택 ➔ ② 핵심요약 노트 읽기 ➔ ③ 실전문제 즉시 풀고 채점</strong></p>
                         </div>
                     </div>
 
-                    <!-- 추천 학습 코스 (원가회계 기말고사) -->
-                    <div id="costBlockPresetRow" class="block-preset-row">
-                        <span class="block-preset-label">🎯 추천 공부 코스:</span>
-                        <button type="button" class="block-preset-btn" data-weeks="6장">🟢 기초 다지기 (6장 종합원가 · 14문항)</button>
-                        <button type="button" class="block-preset-btn" data-weeks="7장,8장">🔵 1단계 (7~8장 공손·결합 · 26문항)</button>
-                        <button type="button" class="block-preset-btn" data-weeks="9장,10장">🟡 2단계 (9~10장 부문·ABC · 21문항)</button>
-                        <button type="button" class="block-preset-btn" data-weeks="11장">🔴 3단계 (11장 표준원가 · 11문항)</button>
-                        <button type="button" class="block-preset-btn" data-weeks="7장,8장,9장,10장,11장">🔥 시험범위만 전체 (7~11장 · 58문항)</button>
+                    <!-- ★ 풀이 모드 선택 (전체 / 실제 LMS 퀴즈·연습문제 / 이론 전용 / 계산 집중) ★ -->
+                    <div id="quizFilterRow" class="quiz-filter-row">
+                        <span class="block-preset-label">🎚️ 풀이 모드:</span>
+                        <button type="button" class="quiz-filter-btn active" data-filter="all">
+                            📋 전체 (이론+계산 · 102문항)
+                        </button>
+                        <button type="button" class="quiz-filter-btn filter-dongwonlab" data-filter="lms_only">
+                            ⭐ 실제 LMS 퀴즈·연습문제만 (27문항)
+                        </button>
+                        <button type="button" class="quiz-filter-btn filter-theory" data-filter="theory_only">
+                            🧠 계산 없는 객관식 이론만 (47문항)
+                        </button>
+                        <button type="button" class="quiz-filter-btn" data-filter="calc_only">
+                            🔢 교안 예제·계산/분개만 (55문항)
+                        </button>
                     </div>
 
-                    <!-- 원가회계 기말고사 챕터 칩 -->
+                    <!-- 추천 학습 코스 (중급회계 기말고사) -->
+                    <div id="costBlockPresetRow" class="block-preset-row">
+                        <span class="block-preset-label">🎯 추천 공부 코스:</span>
+                        <button type="button" class="block-preset-btn" data-weeks="9주차,10주차" data-base-label="🔵 1단계 (9~10주차 유형·무형기초)" data-all="51" data-lms="21" data-theory="21" data-calc="30">🔵 1단계 (9~10주차 유형·무형기초 · 51문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="11주차,12주차" data-base-label="🟡 2단계 (11~12주차 무형심화·차입·손상)" data-all="36" data-lms="6" data-theory="18" data-calc="18">🟡 2단계 (11~12주차 무형심화·차입·손상 · 36문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="13주차" data-base-label="🟢 3단계 (13주차 8장 재고자산)" data-all="15" data-lms="0" data-theory="8" data-calc="7">🟢 3단계 (13주차 8장 재고자산 · 15문항)</button>
+                        <button type="button" class="block-preset-btn" data-weeks="9주차,10주차,11주차,12주차,13주차" data-base-label="🔥 시험범위 전체 (9~13주차)" data-all="102" data-lms="27" data-theory="47" data-calc="55">🔥 시험범위 전체 (9~13주차 · 102문항)</button>
+                    </div>
+
+                    <!-- 중급회계 기말고사 주차 칩 -->
                     <div id="costChapterChips" class="week-chip-group">
-                        <button type="button" class="week-chip active" data-week="all">전체 (6~11장 · 72문항)</button>
-                        <button type="button" class="week-chip" data-week="6장">6장 (기초·종합원가 14문항)</button>
-                        <button type="button" class="week-chip" data-week="7장">7장 (공손·공정·혼합 14문항)</button>
-                        <button type="button" class="week-chip" data-week="8장">8장 (결합원가·부산물 12문항)</button>
-                        <button type="button" class="week-chip" data-week="9장">9장 (부문별·이중배부 12문항)</button>
-                        <button type="button" class="week-chip" data-week="10장">10장 (ABC·TDABC 9문항)</button>
-                        <button type="button" class="week-chip" data-week="11장">11장 (표준원가·8대차이 11문항)</button>
+                        <button type="button" class="week-chip active" data-week="all" data-base-label="전체 (9~13주차)" data-all="102" data-lms="27" data-theory="47" data-calc="55">전체 (9~13주차 · 102문항)</button>
+                        <button type="button" class="week-chip" data-week="9주차" data-base-label="9주차 (유형 원가·감가상각)" data-all="32" data-lms="17" data-theory="12" data-calc="20">9주차 (유형 원가·감가상각 · 32문항)</button>
+                        <button type="button" class="week-chip" data-week="10주차" data-base-label="10주차 (재평가·제거·무형정의)" data-all="19" data-lms="4" data-theory="9" data-calc="10">10주차 (재평가·제거·무형정의 · 19문항)</button>
+                        <button type="button" class="week-chip" data-week="11주차" data-base-label="11주차 (무형심화·차입원가)" data-all="17" data-lms="2" data-theory="10" data-calc="7">11주차 (무형심화·차입원가 · 17문항)</button>
+                        <button type="button" class="week-chip" data-week="12주차" data-base-label="12주차 (일반차입·자산손상·CGU)" data-all="19" data-lms="4" data-theory="8" data-calc="11">12주차 (일반차입·자산손상·CGU · 19문항)</button>
+                        <button type="button" class="week-chip" data-week="13주차" data-base-label="13주차 (8장 재고자산)" data-all="15" data-lms="0" data-theory="8" data-calc="7">13주차 (8장 재고자산 · 15문항)</button>
                     </div>
 
                     <div class="preset-action-row preset-step-grid">
@@ -168,7 +205,7 @@
                             📖 [Step 1] 선택한 범위 핵심요약 노트 먼저 읽기
                         </button>
                         <button type="button" id="instantPracticeExamBtn" class="btn-fetch-url btn-step-instant">
-                            ⚡ [Step 2] 선택한 범위 Dongwonlab·기출연습 0.1초 즉시 풀기
+                            ⚡ [Step 2] 선택한 범위 실전문제 0.1초 즉시 풀기
                         </button>
                         <button type="button" id="loadIaPresetBtn" class="btn-fetch-url btn-load-preset">
                             🤖 [Step 3] 하단 입력창에 세팅 (AI 변형 모의고사 출제용)
@@ -176,11 +213,22 @@
                     </div>
                     <div id="practiceImportStatusPill" class="import-status-pill hidden"></div>
 
-                    <!-- ★ 선택한 범위 핵심요약 노트 인라인 리더기 (Step 1 클릭 시 오픈) ★ -->
-                    <div id="selectedWeekNotesPanel" class="selected-week-notes-panel hidden">
-                        <div class="selected-week-notes-header">
+                    <!-- ★ 선택한 범위 핵심요약 노트 눈 편한 e-book 리더기 (Step 1 클릭 시 오픈) ★ -->
+                    <div id="selectedWeekNotesPanel" class="selected-week-notes-panel eye-reader reader-theme-paper hidden">
+                        <div class="selected-week-notes-header reader-toolbar-header">
                             <h5 id="selectedWeekNotesTitle">📖 선택 범위 핵심 개념 &amp; 계산 공식 요약</h5>
-                            <div class="selected-week-notes-actions">
+                            <div class="selected-week-notes-actions reader-controls">
+                                <div class="reader-theme-group" role="group" aria-label="배경 테마 선택">
+                                    <button type="button" class="reader-ctrl-btn reader-theme-btn active" data-reader-theme="paper" title="눈이 편한 미색 종이 배경">📜 종이</button>
+                                    <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="sepia" title="블루라이트 줄인 따뜻한 세피아 배경">🌿 세피아</button>
+                                    <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="dark" title="저조도 소프트 다크 배경">🌙 다크</button>
+                                </div>
+                                <div class="reader-font-group" role="group" aria-label="글자 크기 조절">
+                                    <button type="button" class="reader-ctrl-btn reader-font-dec" title="글자 작게">가-</button>
+                                    <span class="reader-font-label">18px</span>
+                                    <button type="button" class="reader-ctrl-btn reader-font-inc" title="글자 크게">가+</button>
+                                </div>
+                                <button type="button" class="reader-ctrl-btn reader-fs-btn" data-fs-target="selectedWeekNotesPanel" title="전체화면으로 크게 보기">⛶ 큰 화면</button>
                                 <button type="button" id="startInstantFromNotesBtn" class="btn-mini-instant">⚡ 다 읽었어요! 이 범위 문제 바로 풀기</button>
                                 <button type="button" id="closeWeekNotesBtn" class="btn-close-guide">✕ 닫기</button>
                             </div>
@@ -196,8 +244,8 @@
                         <div class="input-card-header">
                             <span class="header-icon">📖</span>
                             <div>
-                                <h3>교수님 강의 자료 &amp; 챕터별 핵심 요약</h3>
-                                <p>위에서 챕터를 선택해 자동 입력하거나, PDF 파일·dongwonlab 링크를 추가하세요.</p>
+                                <h3>교수님 강의 자료 &amp; 주차별 핵심 요약</h3>
+                                <p>위에서 주차를 선택해 자동 입력하거나, 추가 PDF 파일·웹 링크를 첨부하세요.</p>
                             </div>
                         </div>
 
@@ -221,20 +269,20 @@
                         <!-- 파일/링크 추출 상태 알림 바 -->
                         <div id="importStatusPill" class="import-status-pill hidden"></div>
 
-                        <textarea id="lectureNotes" class="exam-textarea" rows="8" placeholder="상단 [Step 1] 또는 [Step 3] 버튼을 누르면 6~11장 원가회계 핵심 요약과 계산 공식이 자동으로 채워집니다."></textarea>
+                        <textarea id="lectureNotes" class="exam-textarea" rows="8" placeholder="상단 [Step 1] 또는 [Step 3] 버튼을 누르면 9~13주차 중급회계 핵심 요약과 계산 공식이 자동으로 채워집니다."></textarea>
                     </div>
 
-                    <!-- 입력 2: Dongwonlab & 기출 연습문제 (족보) -->
+                    <!-- 입력 2: 검증된 실전문제 (이론 + 교안 예제) -->
                     <div class="input-card highlight-card">
                         <div class="input-card-header">
                             <span class="header-icon">🎯</span>
                             <div>
-                                <h3>Dongwonlab 퀴즈 &amp; 기출 연습문제 <span class="hot-pill">★기말고사 100점★</span></h3>
-                                <p>6~11장 기출 연습문제 35선과 Dongwonlab 18선이 자동 등록됩니다.</p>
+                                <h3>K-IFRS 이론·함정 &amp; 교안 예제 실전문제 <span class="hot-pill">★기말고사 100점★</span></h3>
+                                <p>실제 LMS 퀴즈·연습문제 27선 + 교안 이론·예제 75선(총 102문항)이 자동 등록됩니다.</p>
                             </div>
                         </div>
 
-                        <textarea id="practiceProblems" class="exam-textarea" rows="8" placeholder="상단 [Step 3] 버튼을 누르면 선택한 챕터의 Dongwonlab 퀴즈와 CPA·세무사 기출 연습문제가 자동으로 채워집니다."></textarea>
+                        <textarea id="practiceProblems" class="exam-textarea" rows="8" placeholder="상단 [Step 3] 버튼을 누르면 선택한 주차의 K-IFRS 이론·말문제와 교안 예제 실전문제가 자동으로 채워집니다."></textarea>
                     </div>
                 </div>
 
@@ -243,18 +291,33 @@
                     <h4 class="options-title">⚙️ 출제 맞춤 설정</h4>
                     <div class="options-grid">
                         <!-- 출제 모드 -->
-                        <div class="option-item">
-                            <label class="option-label">출제 포커스</label>
-                            <div class="radio-group">
+                        <div class="option-item option-item-full">
+                            <label class="option-label">출제 포커스 (AI 모의고사 생성 모드)</label>
+                            <div class="radio-group radio-group-grid">
                                 <label class="radio-card active">
                                     <input type="radio" name="mode" value="hit_focus" checked>
-                                    <span class="radio-title">🎯 족보 & 교안예제 적중 모드</span>
+                                    <span class="radio-title">🎯 족보 &amp; 교안예제 적중 모드</span>
                                     <span class="radio-desc">핵심 예상족보와 교안 계산 예제를 최우선 출제</span>
                                 </label>
                                 <label class="radio-card">
                                     <input type="radio" name="mode" value="comprehensive">
-                                    <span class="radio-title">📚 기준서 말문제 심화 모드</span>
-                                    <span class="radio-desc">강의 요약 전 범위에서 새로운 말바꾸기 함정 응용 출제</span>
+                                    <span class="radio-title">📚 전범위 말문제·계산 심화 모드</span>
+                                    <span class="radio-desc">강의 요약 전 범위에서 말바꾸기 함정과 계산 응용 출제</span>
+                                </label>
+                                <label class="radio-card radio-card-dongwonlab">
+                                    <input type="radio" name="mode" value="lms_only">
+                                    <span class="radio-title">⭐ 실제 LMS 퀴즈·연습문제 집중 모드</span>
+                                    <span class="radio-desc">실제 9주차 퀴즈 10선 + 4·5·7장 연습문제 17선 패턴 집중 출제</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="mode" value="calc_only">
+                                    <span class="radio-title">🔢 교안 예제·계산/분개 집중 모드</span>
+                                    <span class="radio-desc">9~13주차 핵심 수치 계산과 분개 응용만 집중 출제</span>
+                                </label>
+                                <label class="radio-card radio-card-theory">
+                                    <input type="radio" name="mode" value="theory_only">
+                                    <span class="radio-title">🧠 계산 없는 객관식 이론 전용 모드</span>
+                                    <span class="radio-desc">계산문제 0%! 순수 K-IFRS 말문제·개념 4지선다 객관식만 출제</span>
                                 </label>
                             </div>
                         </div>
@@ -264,27 +327,28 @@
                             <label class="option-label">문항 유형</label>
                             <div class="select-wrapper">
                                 <select id="questionTypes">
-                                    <option value="multiple_choice" selected>4지선다 객관식만 출제 (중급회계 말문제 추천)</option>
+                                    <option value="multiple_choice" selected>4지선다 객관식만 출제 (이론·말문제 추천)</option>
                                     <option value="mix">객관식 + 주관식 단답형 혼합 (실전형)</option>
                                     <option value="subjective">주관식 단답형/용어 채우기만 출제</option>
                                 </select>
                             </div>
+                            <span class="option-hint-text" id="questionTypeHint">계산 없는 객관식 이론 모드 선택 시 자동으로 4지선다 객관식으로 고정됩니다</span>
                         </div>
 
-                        <!-- 시험 난이도 (교재 실전 연습문제 수준 계산 강화) -->
+                        <!-- 시험 난이도 (중급회계 기말고사 실전 수준) -->
                         <div class="option-item">
                             <label class="option-label" for="examDifficulty">
                                 <span>시험 난이도</span>
-                                <span class="custom-badge hot-badge">기준서 말바꾸기 특화</span>
+                                <span class="custom-badge hot-badge">중급회계 기말 특화</span>
                             </label>
                             <div class="select-wrapper">
                                 <select id="examDifficulty">
-                                    <option value="hard" selected>🔥 실전 중간고사 (기준서 말바꾸기 함정 + 교안 계산)</option>
-                                    <option value="standard">📚 표준 난이도 (핵심 정의 비교 + 기본 예제)</option>
+                                    <option value="hard" selected>🔥 실전 기말고사 (K-IFRS 말바꾸기 함정 + 교안 예제 계산)</option>
+                                    <option value="standard">📚 표준 난이도 (핵심 기준서 비교 + 기본 예제)</option>
                                     <option value="basic">🌱 기본 점검 (기초 개념 및 OX 확인)</option>
                                 </select>
                             </div>
-                            <span class="option-hint-text">K-IFRS 제1118호·제1008호·개념체계 말바꾸기 선지 및 단계별 해설 제공</span>
+                            <span class="option-hint-text">9~13주차 유형·무형·차입원가·손상·재고자산 말바꾸기 선지 및 단계별 검산 해설 제공</span>
                         </div>
 
                         <!-- 문항 수 (직접 입력 & 퀵 프리셋) -->
@@ -354,8 +418,8 @@
             <!-- 시험 상단 고정 헤더 -->
             <div class="exam-header-bar">
                 <div class="exam-info">
-                    <span class="exam-subject-pill" id="examSubjectPill">컴퓨터 개론</span>
-                    <h2 class="exam-title-text" id="examTitleText">2026 중간고사 대비 실전 모의고사</h2>
+                    <span class="exam-subject-pill" id="examSubjectPill">중급회계 기말고사</span>
+                    <h2 class="exam-title-text" id="examTitleText">중급회계 기말고사 대비 실전 모의고사</h2>
                 </div>
                 
                 <div class="exam-metrics">
@@ -417,7 +481,7 @@
             <div class="ai-prescription-card">
                 <div class="prescription-header">
                     <span class="prescription-icon">💡</span>
-                    <h3>AI 수석 출제위원의 실전 중간고사 집중 처방</h3>
+                    <h3>AI 수석 출제위원의 중급회계 기말고사 집중 처방</h3>
                 </div>
                 <div class="prescription-content" id="aiPrescriptionContent">
                     채점 분석 중...
@@ -454,7 +518,7 @@
 
     <!-- 푸터 -->
     <footer class="footer">
-        <p>AI 중간고사 족보 & 실전 모의시험 마스터 | Powered by Google Gemini 3.8 Flash</p>
+        <p>중급회계 기말고사 (9~13주차) 족보 &amp; 실전 모의시험 마스터 | Exam Master</p>
     </footer>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>

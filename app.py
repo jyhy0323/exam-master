@@ -12,7 +12,11 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from cost_finals_data import COST_FINALS_CHAPTERS, COST_FINALS_CHAPTER_ORDER
+from intermediate_finals_data import (
+    INTERMEDIATE_FINALS_WEEKS,
+    INTERMEDIATE_FINALS_WEEK_ORDER,
+    filter_chapter_quizzes,
+)
 
 # 1. 로깅 및 환경 설정
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -30,9 +34,9 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 최대 100MB 업로드 허용
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
-ALL_COST_FINALS_QUIZZES = []
-for _ck in COST_FINALS_CHAPTER_ORDER:
-    ALL_COST_FINALS_QUIZZES.extend(COST_FINALS_CHAPTERS[_ck]["quizzes"])
+ALL_INTERMEDIATE_FINALS_QUIZZES = []
+for _wk in INTERMEDIATE_FINALS_WEEK_ORDER:
+    ALL_INTERMEDIATE_FINALS_QUIZZES.extend(INTERMEDIATE_FINALS_WEEKS[_wk]["quizzes"])
 
 
 @app.after_request
@@ -155,20 +159,43 @@ def extract_pdf():
 
 @app.route("/api/load-preset", methods=["POST"])
 def load_preset():
-    """원가회계 기말고사 (6장 기초 + 7~11장 시험범위) 선택 챕터별 핵심 강의요약 및 실전 퀴즈·기출연습문제 세팅"""
+    """중급회계 기말고사 (9~13주차 시험범위) 선택 주차별 핵심 강의요약 및 교안 예제·이론 실전문제 세팅"""
     data = request.get_json() or {}
     selected_weeks = data.get("weeks", [])
+    quiz_filter = str(data.get("quiz_filter", "all")).strip().lower()
+    if quiz_filter not in ("all", "lms_only", "theory_only", "calc_only"):
+        quiz_filter = "all"
 
-    all_keys = list(COST_FINALS_CHAPTER_ORDER)
-    valid_keys = [w.strip() for w in selected_weeks if isinstance(w, str) and w.strip() in COST_FINALS_CHAPTERS]
+    filter_meta_map = {
+        "all": {
+            "label": "",
+            "exam_suffix": "이론·말문제 + 교안 예제 + LMS 퀴즈·과제",
+        },
+        "lms_only": {
+            "label": "실제 LMS 퀴즈·연습문제 전용",
+            "exam_suffix": "⭐ 실제 LMS 수업퀴즈 & 4·5·7장 연습문제",
+        },
+        "theory_only": {
+            "label": "객관식 이론 전용 (계산 제외)",
+            "exam_suffix": "🧠 계산 없는 객관식 이론 전용",
+        },
+        "calc_only": {
+            "label": "교안 예제·계산/분개 집중",
+            "exam_suffix": "🔢 교안 예제·계산/분개 집중",
+        },
+    }
+    filter_meta = filter_meta_map[quiz_filter]
+
+    all_keys = list(INTERMEDIATE_FINALS_WEEK_ORDER)
+    valid_keys = [w.strip() for w in selected_weeks if isinstance(w, str) and w.strip() in INTERMEDIATE_FINALS_WEEKS]
 
     if not valid_keys or "all" in [str(w).strip() for w in selected_weeks]:
         target_keys = all_keys
-        week_label = "6~11장 전범위 (6장 기초+7~11장 시험범위)"
+        week_label = "9~13주차 전범위 (기말고사 전체)"
     else:
         target_keys = [w for w in all_keys if w in valid_keys]
-        if target_keys == ["7장", "8장", "9장", "10장", "11장"]:
-            week_label = "7~11장 시험범위 전체"
+        if target_keys == all_keys:
+            week_label = "9~13주차 전범위 (기말고사 전체)"
         else:
             week_label = ", ".join(target_keys)
 
@@ -179,18 +206,19 @@ def load_preset():
     quiz_idx = 1
 
     for wk in target_keys:
-        wdata = COST_FINALS_CHAPTERS[wk]
+        wdata = INTERMEDIATE_FINALS_WEEKS[wk]
+        filtered_quizzes = filter_chapter_quizzes(wdata["quizzes"], quiz_filter)
         notes_blocks.append(wdata["lecture_notes"])
         week_notes_list.append({
             "week": wk,
             "title": wdata["title"],
             "lecture_notes": wdata["lecture_notes"],
-            "quiz_count": len(wdata["quizzes"])
+            "quiz_count": len(filtered_quizzes)
         })
-        for q in wdata["quizzes"]:
+        for q in filtered_quizzes:
             opt_str = "\n".join([f"  {i+1}. {opt}" for i, opt in enumerate(q["options"])])
             block = (
-                f"[원가회계 기말고사 실전문제 {quiz_idx}] ({wk})\n"
+                f"[중급회계 기말고사 실전문제 {quiz_idx}] ({wk})\n"
                 f"문제: {q['question']}\n"
                 f"선택지:\n{opt_str}\n"
                 f"[검증된 정답 및 해설]: {q['answer']}"
@@ -213,29 +241,35 @@ def load_preset():
                 "explanation": q["answer"],
                 "keywords": [],
                 "source_tag": q.get("source_tag") or f"{wk} 실전 기출/예상",
-                "difficulty": "실전 기출"
+                "difficulty": "실제 LMS" if q.get("is_lms") else ("예제·계산/분개" if q.get("is_calculation") else "이론·말문제")
             })
             quiz_idx += 1
 
     full_notes = "\n\n========================================\n\n".join(notes_blocks)
     full_quizzes = "\n\n".join(quiz_blocks)
 
+    subject_label = f"중급회계 기말고사 ({week_label})"
+    if filter_meta["label"]:
+        subject_label = f"{subject_label} · {filter_meta['label']}"
+
     instant_exam = {
-        "exam_title": f"원가회계 기말고사 [{week_label}] Dongwonlab + 기출 연습문제 ({len(instant_questions)}문항)",
-        "subject": f"원가회계 기말고사 ({week_label})",
+        "exam_title": f"중급회계 기말고사 [{week_label}] {filter_meta['exam_suffix']} ({len(instant_questions)}문항)",
+        "subject": subject_label,
         "total_questions": len(instant_questions),
         "time_limit_minutes": 0,
         "questions": instant_questions
     }
 
-    logging.info(f"📚 원가회계 기말고사 프리셋 로드 완료: {week_label} ({quiz_idx - 1}문항)")
+    logging.info(f"📚 중급회계 기말고사 프리셋 로드 완료: {week_label} / 필터={quiz_filter} ({quiz_idx - 1}문항)")
     return jsonify({
         "success": True,
         "selected_weeks": target_keys,
         "week_label": week_label,
+        "quiz_filter": quiz_filter,
+        "filter_label": filter_meta["label"],
         "quiz_count": quiz_idx - 1,
-        "subject": f"원가회계 기말고사 ({week_label})",
-        "title": f"원가회계 기말고사 핵심요약 & 실전 족보 [{week_label}]",
+        "subject": subject_label,
+        "title": f"중급회계 기말고사 핵심요약 & 실전 족보 [{week_label}]",
         "lecture_notes": full_notes,
         "practice_problems": full_quizzes,
         "week_notes_list": week_notes_list,
@@ -319,22 +353,16 @@ def extract_url():
             api_resp = requests.get("http://dongwonlab.com/api/courses", headers=headers, timeout=6)
             api_resp.raise_for_status()
             dw_json = api_resp.json()
-            dw_quizzes = [q for q in dw_json.get("active_quizzes", []) if q.get("course") == "원가회계"]
-            verified_map = {
-                re.sub(r"^\[[^\]]+\]\s*", "", vq["question"]).strip(): vq["answer"]
-                for vq in ALL_COST_FINALS_QUIZZES
-            }
+            dw_quizzes = [q for q in dw_json.get("active_quizzes", []) if q.get("course") in ("중급회계", "중급회계1", "원가회계")]
             blocks = []
             for idx, q in enumerate(dw_quizzes, 1):
                 q_text = str(q.get("question", "")).strip()
                 opts = "\n".join([f"  {i+1}. {o}" for i, o in enumerate(q.get("options", []))])
-                verified_ans = verified_map.get(q_text)
-                ans_line = f"\n[검증된 정답 및 해설]: {verified_ans}" if verified_ans else ""
-                blocks.append(f"[dongwonlab 원가회계 {idx}] ({q.get('session')})\n문제: {q_text}\n선택지:\n{opts}{ans_line}")
+                blocks.append(f"[dongwonlab {q.get('course')} {idx}] ({q.get('session')})\n문제: {q_text}\n선택지:\n{opts}")
             if blocks:
                 return jsonify({
                     "success": True,
-                    "title": f"dongwonlab.com 원가회계 실시간 퀴즈 ({len(blocks)}문항)",
+                    "title": f"dongwonlab.com 실시간 퀴즈 ({len(blocks)}문항)",
                     "url": "http://dongwonlab.com",
                     "text": "\n\n".join(blocks),
                     "is_dongwonlab": True,
@@ -396,7 +424,7 @@ def generate_exam():
         data = request.get_json() or {}
         lecture_notes = data.get("lecture_notes", "").strip()
         practice_problems = data.get("practice_problems", "").strip()
-        subject_name = data.get("subject_name", "원가회계 기말고사 대비").strip() or "원가회계 기말고사 대비"
+        subject_name = data.get("subject_name", "중급회계 기말고사 대비 (9~13주차)").strip() or "중급회계 기말고사 대비 (9~13주차)"
         mode = data.get("mode", "hit_focus")
         question_count = max(1, min(50, int(data.get("question_count", 10))))
 
@@ -409,6 +437,9 @@ def generate_exam():
         question_types = data.get("question_types", "mix")
         difficulty = data.get("difficulty", "hard")
 
+        if mode == "theory_only":
+            question_types = "multiple_choice"
+
         if not lecture_notes and not practice_problems:
             return jsonify({"success": False, "error": "강의 자료 내용이나 예상 연습문제를 하나 이상 입력해 주세요."}), 400
 
@@ -420,41 +451,91 @@ def generate_exam():
         random.shuffle(target_slots)
         slot_guide = ", ".join([f"Q{i+1}→{num}번" for i, num in enumerate(target_slots)])
 
+        if mode == "theory_only":
+            rule_one = (
+                "1. ★[계산문제 0% 절대 엄수 — 순수 객관식 이론 전용]★ 숫자·금액·이자·감가상각비·재평가액·손상차손·매출원가 등을 계산하거나 "
+                "공식에 숫자를 대입해 답을 구하는 계산문제는 단 1문항도 출제하지 마라! "
+                "모든 문항을 K-IFRS 기준서(1016·1038·1023·1036·1040·1002호) 순수 이론·개념 비교·인식요건·말바꾸기 함정('옳은 것은?' / '옳지 않은 것은?') "
+                "4지선다 객관식으로만 출제하고, explanation에는 [정답 선지 근거]와 [틀린 선지별 오답 이유]를 명확히 제시하라."
+            )
+            mode_desc = (
+                "🧠 계산 없는 객관식 이론 전용 모드: 계산문제·수치풀이 문제를 100% 배제하고, "
+                "[입력 데이터 1]과 [입력 데이터 2]의 K-IFRS 기준서 개념·회계처리·말바꾸기 함정 포인트만으로 4지선다 객관식 이론문제를 출제하세요!"
+            )
+            exam_title_template = f"{subject_name} 객관식 이론 전용 모의고사"
+        elif mode == "lms_only":
+            rule_one = (
+                "1. ★[실제 LMS 수업퀴즈 & 4·5·7장 연습문제 집중 출제]★ [입력 데이터 2]에 포함된 실제 9주차 LMS 수업퀴즈와 4·5·7장 LMS 연습문제의 "
+                "핵심 출제 패턴(부수 공채, 기중 정액/연수합계/생산량비례, 매립지 상각, 정부보조금 순액법, 일괄취득·철거, 장기연불, 교환, 재평가 이익잉여금 대체, "
+                "무형자산 비한정·소급금지, 차입원가 준공 취득원가, 원가/재평가 손상·환입)을 최우선으로 출제하고, 계산문항은 반드시 `[단계별 계산 풀이]`를 제시하라."
+            )
+            mode_desc = (
+                "⭐ 실제 LMS 퀴즈·연습문제 집중 모드: 실제 9주차 수업퀴즈 10문항과 4·5·7장 LMS 연습문제 17문항 및 유사 변형 문제만을 집중 출제하세요!"
+            )
+            exam_title_template = f"{subject_name} LMS 퀴즈·연습문제 집중 모의고사"
+        elif mode == "calc_only":
+            rule_one = (
+                "1. ★[교안 예제·계산/분개 집중 출제]★ 모든 문항을 9~13주차 교안의 핵심 계산·분개 문제(장기연불 현재가치, 일괄취득·철거, 교환 현금수수, "
+                "기중취득 정률·연수합계·생산량비례 상각, 매립지 복구원가 상각, 토지·상각자산 재평가 비례수정/총제거, 유형자산 할부처분, 내부창출 개발비, "
+                "특정·일반차입금 차입원가 자본화 및 완공 후 전환, 원가/재평가모형 손상·환입한도, CGU 2차 배분, 기말재고 귀속 수정, FIFO/총평균/이동평균)로 출제하고, "
+                "반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 따라서 최종 정답: ...`으로 검산 과정을 제시하라."
+            )
+            mode_desc = (
+                "🔢 교안 예제·계산/분개 집중 모드: 9~13주차 교안의 핵심 수치 계산 및 분개 응용 문제만을 집중 출제하세요!"
+            )
+            exam_title_template = f"{subject_name} 교안 예제·계산 집중 모의고사"
+        elif mode == "comprehensive":
+            rule_one = (
+                "1. 모든 계산 문제(장기연불, 일괄취득·철거, 교환, 감가상각, 재평가, 처분, 무형자산 취득·개발비, 차입원가 자본화, 원가/재평가 손상·환입, CGU, 기말재고 수정, FIFO/평균법)는 "
+                "입력된 교안 예제 수치와 검산된 정답을 정확히 반영하고, 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 따라서 최종 정답: ...`으로 검산 과정을 제시하라."
+            )
+            mode_desc = (
+                "📚 전범위 말문제·계산 심화 모드: [입력 데이터 1] 9~13주차 전 범위의 세부 K-IFRS 말문제 함정과 계산·분개 예제를 균형 있게 조합하여 응용·심화 문제까지 출제하세요."
+            )
+            exam_title_template = f"{subject_name} 실전 모의고사"
+        else:
+            rule_one = (
+                "1. 모든 계산 문제(장기연불, 일괄취득·철거, 교환, 감가상각, 재평가, 처분, 무형자산 취득·개발비, 차입원가 자본화, 원가/재평가 손상·환입, CGU, 기말재고 수정, FIFO/평균법)는 "
+                "입력된 교안 예제 수치와 검산된 정답을 정확히 반영하고, 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 따라서 최종 정답: ...`으로 검산 과정을 제시하라."
+            )
+            mode_desc = (
+                "🎯 족보 & 교안예제 적중 모드: [입력 데이터 2]의 검증된 실전문제와 [입력 데이터 1]의 핵심 교안 예제·교수님 강조 포인트를 최우선으로 출제하세요!"
+            )
+            exam_title_template = f"{subject_name} 실전 모의고사"
+
         prompt = f"""
 [Role & Context]
-너는 공인회계사·세무사 출신의 원가관리회계 대학교수다.
-입력된 원가회계 강의안(6장 종합원가, 7장 공손·공정별·조별·혼합·등급별, 8장 결합원가, 9장 부문별, 10장 ABC·TDABC, 11장 표준원가)과 실전 기출 연습문제·Dongwonlab 퀴즈만을 바탕으로 학술적·계산 오류가 전혀 없는 실전 기말고사 모의고사 {question_count}문항을 생성하라.
+너는 공인회계사·세무사 출신의 재무회계(중급회계) 대학교수다.
+입력된 중급회계 9~13주차 강의안(9주차 유형자산 원가측정·감가상각, 10주차 재평가·제거·무형자산 정의/인식, 11주차 무형자산 내부창출·상각·재평가·차입원가 기초, 12주차 일반차입금·자산손상·CGU·영업권·투자부동산 손상, 13주차 재고자산 정의·기장·취득원가·인식시점·단위원가)과 검증된 실전문제만을 바탕으로 학술적·계산 오류가 전혀 없는 실전 기말고사 모의고사 {question_count}문항을 생성하라.
 
-[Strict Rules & 원가회계 기말고사 특화 지침]
-1. 모든 계산 문제(완성품환산량, 정상/비정상공손, 분리점판매가치/NRV/균등이익률법, 직접/단계/상호/이중배부율법, ABC/TDABC, 표준원가 8대 차이분석)는 입력된 연습문제·예제 수치와 검산된 정답을 정확히 반영하고, 반드시 `[단계별 계산 풀이] 1단계: ... -> 2단계: ... -> 따라서 최종 정답: ...`으로 검산 과정을 제시하라.
-2. 말문제 오답 선지를 만들 때는 교수님이 즐겨 쓰는 핵심 함정을 사용하라:
-   - 6장: 가중평균 EUP - 선입선출 EUP = 기초재공품 환산량 / 원가 상승 시 FIFO가 매출총이익·법인세 더 큼
-   - 7장: 공정 종료 시점 검사 시 기말재공품은 정상공손 미부담 / 혼합원가계산은 DM 개별 + 가공원가 종합 / 전공정원가 완성도는 항상 100%
-   - 8장: 순실현가치법은 분리점 판매가격 불필요 / 추가가공 의사결정에 결합원가는 매몰원가 / 부산물 생산시점법은 NRV만큼 결합원가 차감 / 작업폐물은 NRV(-)
-   - 9장: 어느 배부법이든 지원부문 배부 총액은 동일 / 단계배부법은 순서에 따라 결과 변동 / 이중배부율법은 고정=최대사용가능량, 변동=실제사용량
-   - 10장: ABC도 2단계 배부 / 배치수준 원가는 배치 횟수에 비례(생산량 배부 시 대량 과대·소량 과소) / TDABC는 실질처리능력 기준이며 미사용 처리능력 원가를 명시 분리
-   - 11장: 가격차이+수량차이 = 변동예산차이(고정예산차이 X) / 고정OH 능률차이는 항상 0 / 조업도차이는 기준조업도에 따라 변동 / 유리한 차이도 원인 확인 필수
+[Strict Rules & 중급회계 기말고사 특화 지침]
+{rule_one}
+2. 말문제 오답 선지를 만들 때는 교수님이 즐겨 쓰는 핵심 K-IFRS 함정을 사용하라:
+   - 9주차: 사용 중 건물 철거 순비용은 신축건물 원가가 아니라 전액 유형자산처분손실 / 교환 시 취득자산 FV가 더 명백하면 현금수수액은 처분손익 반영 / 생산량비례법은 기중취득 월할상각 안 함 / 운휴 중 상각 계속(단, 생산량비례법 제외) / 매각예정 분류 후 계속 가동해도 상각 중지
+   - 10주차: 원가→재평가 최초적용은 비소급(Fresh Start)이나 재평가→원가는 소급 적용 / 재평가잉여금은 처분·상각 시 당기손익 재분류 절대 금지(이익잉여금 직접 대체만 허용) / 매각예정비유동자산은 Min(BV, 순공정가치) / 임대목적 유형자산 판매 시 재고자산 대체 후 매출·매출원가 / CNC 통합 소프트웨어는 유형자산, 라이선스 계약은 제1038호 무형자산 / 사업결합 시 피취득자 비용처리 R&D도 FV 측정 가능하면 별도 무형자산
+   - 11주차: 연구·개발 구분 모호 시 연구단계(비용) / 과거 비용 처리 지출 소급 자본화 절대 금지 / 무형자산 수익기초 상각은 원칙 부적절이나 누적총수익 계약(금광·유료도로)은 예외 허용 / 비한정 무형자산은 상각 안 하고 매년 손상검사(유한 전환 시 추정변경+손상징후) / 무형자산 재평가는 활성시장 필수(일부 자산화·정부보조 예외 가능) / 공정가치 측정 적격자산·반복 대량생산 재고는 차입원가 자본화 선택 면제 / 필수적 일시 지연·기술관리활동 중 자본화 중단 안 함 / 특정차입금 일시운용 투자수익 차감
+   - 12주차: 일반차입금 한도는 당기 전체 실제 이자비용(기간비례 이중축소 금지) / 완공 후 미상환 특정차입금(기간③)은 일반차입금 전환되어 자본화이자율 포함(기간①② 제외) / 차입원가 자본화 시 이자보상배율 상승(과대) / 손상 미인식 시에도 손상징후 있으면 잔여내용연수·상각방법·잔존가치 재검토 / 재평가모형 손상도 과년도 OCI 먼저 제거, 처분부대원가 미미 시 손상 미인식 / CGU 영업권 우선 감액(환입 절대 금지), CGU 환입 한도초과분은 타 자산에 2차 비례배분 / 투자부동산은 원가모형만 손상, 제3자 보상·손상·대체자산 각각 분리 회계처리
+   - 13주차: 농림어업 수확물은 수확 직후 보관·가공부터 제1002호(최초원가=수확시점 순공정가치) / 고정OH는 정상조업도 배부(저조업도 미배부→당기비용, 비정상 대량생산 시 단위배부액 감소) / 특정고객 맞춤 디자인 포함 vs 비정상낭비·일반보관료·본사관리비·판매운반비 제외 / FOB 선적지=매입자·FOB 도착지=판매자·적송품=위탁자·시송품(미통보)=판매자·담보제공=회사재고 / 후입선출법(LIFO) 불허, 지역·과세방식 차이로 다른 단위원가법 적용 불가 / 단가 상승 시 기말재고·세전이익·법인세·당기순이익은 FIFO > 이동평균 > 총평균
 3. ★[정답 번호 1번 쏠림 금지 — 필수 배정표 준수]★:
    - 특히 '옳은 것은?' 유형에서 정답을 1번에 몰아넣는 편향을 절대 금지한다!
-   - 아래의 균등 무작위 배정표에 따라 각 객관식 문항의 정답 보기를 해당 번호에 배치하라 (단, 기존 기출문제를 원문 그대로 출제하는 경우 제외):
+   - 아래의 균등 무작위 배정표에 따라 각 객관식 문항의 정답 보기를 해당 번호에 배치하라:
      {slot_guide}
-4. ★[Dongwonlab 퀴즈 원문 100% 유지 필수]★: 입력 데이터에 포함된 Dongwonlab 퀴즈를 출제할 때는 질문과 1~4번 선지 문구를 단 한 글자도 임의로 변형·각색하지 말고 원문과 검증된 정답 그대로 출제하라!
-5. 문제 생성 후, 스스로 각 선지(1번~4번)의 계산과 정·오답을 재검증하여 오류가 없도록 출력하라.
+4. 문제 생성 후, 스스로 각 선지(1번~4번)의 계산과 정·오답을 재검증하여 오류가 없도록 출력하라.
 
 [입력된 과목명]
 {subject_name}
 
 [출제 모드]
-- {"🎯 족보 적중 모드: [입력 데이터 2]의 기출 연습문제·Dongwonlab 퀴즈와 [입력 데이터 1]의 핵심 예제를 최우선으로 출제하세요!" if mode == "hit_focus" else "📚 개념 심화 모드: [입력 데이터 1] 전 범위의 세부 말문제 포인트와 계산 예제를 골고루 조합하여 응용·심화 문제까지 출제하세요."}
+- {mode_desc}
 
 [문항 유형 요구사항]
 - 요청 유형: {question_types}
 - {"객관식(4지선다)을 중심으로 출제하되 핵심 용어를 묻는 주관식 단답형을 일부 포함하세요." if question_types == "mix" else ("모든 문제를 4지선다 객관식으로 출제하세요." if question_types == "multiple_choice" else "모든 문제를 주관식 단답형으로 출제하세요.")}
 
-[입력 데이터 1: 원가회계 강의 자료 및 챕터별 핵심 요약]
+[입력 데이터 1: 중급회계 9~13주차 강의 자료 및 주차별 핵심 요약]
 {lecture_notes if lecture_notes else "(입력 없음)"}
 
-[입력 데이터 2: Dongwonlab 퀴즈 & 기출 연습문제]
+[입력 데이터 2: 검증된 실전문제 (이론·말문제 & 교안 예제)]
 {practice_problems if practice_problems else "(입력 없음)"}
 
 [출제 규칙]
@@ -464,7 +545,7 @@ def generate_exam():
 
 반드시 아래 순수 JSON 형식으로만 응답하세요:
 {{
-  "exam_title": "{subject_name} 실전 모의고사",
+  "exam_title": "{exam_title_template}",
   "subject": "{subject_name}",
   "total_questions": {question_count},
   "time_limit_minutes": {time_limit_minutes},
@@ -478,7 +559,7 @@ def generate_exam():
       "options": ["1. 보기1", "2. 보기2", "3. 보기3", "4. 보기4"],
       "correct_answer": "3. 보기3",
       "keywords": [],
-      "source_tag": "8장 결합원가계산",
+      "source_tag": "12주차 자산손상·CGU",
       "difficulty": "상"
     }}
   ]
@@ -497,11 +578,18 @@ def generate_exam():
 
         exam_data = clean_json_response(response.text)
 
+        candidate_verified = (
+            filter_chapter_quizzes(ALL_INTERMEDIATE_FINALS_QUIZZES, mode)
+            if mode in ("lms_only", "theory_only", "calc_only")
+            else ALL_INTERMEDIATE_FINALS_QUIZZES
+        )
         verified_q_ids = set()
         for q in exam_data.get("questions", []):
+            if mode == "theory_only" and q.get("options"):
+                q["type"] = "multiple_choice"
             q_title = str(q.get("question", "")).strip()
             core_q = re.sub(r"^\[[^\]]+\]\s*", "", q_title).strip()
-            for iq in ALL_COST_FINALS_QUIZZES:
+            for iq in candidate_verified:
                 iq_q = iq["question"].strip()
                 core_iq = re.sub(r"^\[[^\]]+\]\s*", "", iq_q).strip()
                 if core_iq and core_q and (core_iq in core_q or core_q in core_iq):
@@ -513,7 +601,7 @@ def generate_exam():
                             q["options"] = formatted_opts
                             q["correct_answer"] = formatted_opts[correct_num - 1]
                             q["explanation"] = f"[검증된 정석 해설] {iq['answer']}"
-                            q["source_tag"] = iq.get("source_tag") or f"원가회계 기말 핵심족보 ({iq['session']})"
+                            q["source_tag"] = iq.get("source_tag") or f"중급회계 기말 핵심족보 ({iq['session']})"
                             verified_q_ids.add(q.get("id"))
                     break
 
@@ -656,7 +744,7 @@ def grade_exam():
         if not wrong_items:
             ai_prescription = (
                 f"🎉 완벽합니다! 총 {total_questions}문항을 모두 맞혀 100점({grade})을 달성하셨습니다. "
-                f"원가회계 기말고사 6~11장 핵심 개념과 다단계 계산 응용력이 모두 100점 만점 수준입니다!"
+                f"중급회계 기말고사 9~13주차(유형·무형·차입원가·손상·재고자산) K-IFRS 핵심 개념과 계산·분개 응용력이 모두 100점 만점 수준입니다!"
             )
         else:
             weak_tags = []
@@ -689,5 +777,5 @@ def grade_exam():
 
 
 if __name__ == "__main__":
-    logging.info(f"🚀 원가회계 기말고사 실전 마스터 서버 시작: http://127.0.0.1:{PORT}")
+    logging.info(f"🚀 중급회계 기말고사 (9~13주차) 실전 마스터 서버 시작: http://127.0.0.1:{PORT}")
     app.run(host="0.0.0.0", port=PORT, debug=True)

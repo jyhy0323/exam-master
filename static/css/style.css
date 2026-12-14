@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AI 중간고사 족보 & 실전 모의시험 마스터 CSS (Midnight Indigo Theme)
+   원가회계 기말고사 족보 & 실전 모의시험 마스터 CSS (Midnight Indigo Theme)
    ========================================================================== */
 
 :root {
@@ -311,7 +311,7 @@ body {
     color: #f1f5f9;
 }
 
-/* 중급회계1 주차 선택 프리셋 카드 */
+/* 원가회계 기말고사 챕터 선택 프리셋 카드 */
 .preset-selector-card {
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
     border: 1.5px solid rgba(56, 189, 248, 0.4);
@@ -1860,6 +1860,553 @@ body {
 .note-quote {
     color: #6ee7b7;
 }
+.note-callout {
+    margin: 7px 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 0.9rem;
+}
+.note-why {
+    background: rgba(56, 189, 248, 0.11);
+    border-left: 3px solid #38bdf8;
+    color: #e0f2fe;
+}
+.note-recipe {
+    background: rgba(16, 185, 129, 0.12);
+    border-left: 3px solid #10b981;
+    color: #d1fae5;
+    font-weight: 600;
+}
+.note-compare {
+    background: rgba(250, 204, 21, 0.10);
+    border-left: 3px solid #facc15;
+    color: #fef9c3;
+    font-weight: 600;
+}
+.note-trap {
+    background: rgba(244, 63, 94, 0.13);
+    border-left: 3px solid #fb7185;
+    color: #ffe4e6;
+}
+
+/* ==========================================================================
+   눈 편한 e-book 노트 리더기 (미색 종이 / 세피아 / 소프트 다크 + 글자 크기 + 전체화면)
+   ========================================================================== */
+body.reader-fs-lock {
+    overflow: hidden;
+}
+
+.eye-reader {
+    --reader-font-size: 18px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.reader-toolbar-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.reader-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.reader-theme-group,
+.reader-font-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+}
+
+.reader-ctrl-btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    line-height: 1.2;
+}
+
+.reader-font-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-width: 38px;
+    text-align: center;
+}
+
+/* 기본 인라인 크기도 훨씬 시원하게 확대 */
+.eye-reader .selected-week-notes-body {
+    max-height: 74vh;
+    padding: 24px 26px;
+    gap: 20px;
+}
+
+.eye-reader .week-note-card {
+    padding: 22px 24px;
+    border-radius: 16px;
+}
+
+.eye-reader .week-note-card-head {
+    font-size: calc(var(--reader-font-size) * 1.05);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+}
+
+.eye-reader .week-note-card-content {
+    font-size: var(--reader-font-size);
+    line-height: 1.9;
+    letter-spacing: -0.01em;
+}
+
+.eye-reader .note-sec-banner {
+    font-size: calc(var(--reader-font-size) * 1.12);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+}
+
+.eye-reader .note-h4 {
+    font-size: calc(var(--reader-font-size) * 1.06);
+    margin-top: 22px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+}
+
+.eye-reader .note-bullet {
+    padding-left: 10px;
+    margin-bottom: 7px;
+}
+
+.eye-reader .note-callout {
+    margin: 12px 0;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: calc(var(--reader-font-size) * 0.98);
+    line-height: 1.85;
+}
+
+.eye-reader .note-spacer {
+    height: 8px;
+}
+
+/* Study Guide (10분 컷 함정표 & 공식표)도 동일한 큰 글씨·여유 간격 적용 */
+.eye-reader.study-guide-panel {
+    padding: 0;
+    overflow: hidden;
+}
+
+.eye-reader.study-guide-panel .study-guide-header {
+    padding: 18px 24px;
+    margin-bottom: 0;
+}
+
+.eye-reader.study-guide-panel .study-guide-body {
+    padding: 22px 26px 28px;
+    max-height: 76vh;
+    overflow-y: auto;
+}
+
+.eye-reader .trap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.eye-reader .trap-item {
+    padding: 15px 18px;
+    border-radius: 12px;
+    font-size: calc(var(--reader-font-size) * 0.94);
+    line-height: 1.8;
+}
+
+.eye-reader .formula-grid {
+    gap: 14px;
+}
+
+.eye-reader .formula-box {
+    padding: 18px 20px;
+    border-radius: 14px;
+    font-size: calc(var(--reader-font-size) * 0.92);
+    line-height: 1.8;
+}
+
+/* ⛶ 전체화면(큰 화면) 리더 모드 */
+.eye-reader.reader-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.eye-reader.reader-fullscreen .selected-week-notes-body,
+.eye-reader.reader-fullscreen .study-guide-body {
+    flex: 1;
+    max-height: none !important;
+    overflow-y: auto;
+    padding: 28px max(20px, calc((100vw - 920px) / 2)) 60px !important;
+}
+
+/* --------------------------------------------------------------------------
+   테마 1: 📜 미색 종이 (기본 — Kindle/리디북스 눈 보호 모드)
+   -------------------------------------------------------------------------- */
+.eye-reader.reader-theme-paper {
+    background: #faf7f0 !important;
+    border: 1.5px solid #e2d9c8 !important;
+    color: #1f2937 !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+.eye-reader.reader-theme-paper .reader-toolbar-header {
+    background: #f2ece0 !important;
+    border-bottom: 1px solid #dfd5c3 !important;
+}
+
+.eye-reader.reader-theme-paper .reader-toolbar-header h3,
+.eye-reader.reader-theme-paper .reader-toolbar-header h5 {
+    color: #111827 !important;
+}
+
+.eye-reader.reader-theme-paper .reader-toolbar-header p {
+    color: #4b5563 !important;
+}
+
+.eye-reader.reader-theme-paper .reader-theme-group,
+.eye-reader.reader-theme-paper .reader-font-group {
+    background: #e7dfd0;
+}
+
+.eye-reader.reader-theme-paper .reader-ctrl-btn {
+    background: #fffdf8;
+    color: #334155;
+    border-color: #d6ccba;
+}
+
+.eye-reader.reader-theme-paper .reader-ctrl-btn:hover {
+    background: #ffffff;
+    border-color: #4f46e5;
+    color: #1e1b4b;
+}
+
+.eye-reader.reader-theme-paper .reader-ctrl-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+
+.eye-reader.reader-theme-paper .reader-font-label {
+    color: #334155;
+}
+
+.eye-reader.reader-theme-paper .btn-close-guide {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+}
+
+.eye-reader.reader-theme-paper .week-note-card,
+.eye-reader.reader-theme-paper .trap-item,
+.eye-reader.reader-theme-paper .formula-box {
+    background: #fffdf9 !important;
+    border: 1px solid #e7dfd1 !important;
+    color: #1f2937 !important;
+    box-shadow: 0 2px 8px rgba(100, 84, 58, 0.05);
+}
+
+.eye-reader.reader-theme-paper .week-note-card-head {
+    color: #0f172a !important;
+    border-bottom-color: #e5dccb !important;
+}
+
+.eye-reader.reader-theme-paper .week-note-qcount {
+    color: #047857 !important;
+}
+
+.eye-reader.reader-theme-paper .week-note-card-content,
+.eye-reader.reader-theme-paper .formula-box ul {
+    color: #1f2937 !important;
+}
+
+.eye-reader.reader-theme-paper .note-sec-banner {
+    background: #eef2ff;
+    color: #312e81 !important;
+    border-left: 4px solid #4f46e5;
+}
+
+.eye-reader.reader-theme-paper .note-h4,
+.eye-reader.reader-theme-paper .guide-section h4 {
+    color: #1e3a8a !important;
+    border-bottom: 1.5px solid #e5e7eb;
+}
+
+.eye-reader.reader-theme-paper .note-star {
+    color: #b91c1c !important;
+}
+
+.eye-reader.reader-theme-paper .note-quote {
+    color: #0f766e !important;
+    font-weight: 700;
+}
+
+.eye-reader.reader-theme-paper .note-why {
+    background: #eff6ff !important;
+    border-left: 4px solid #2563eb !important;
+    color: #1e3a8a !important;
+}
+
+.eye-reader.reader-theme-paper .note-recipe {
+    background: #ecfdf5 !important;
+    border-left: 4px solid #059669 !important;
+    color: #064e3b !important;
+}
+
+.eye-reader.reader-theme-paper .note-compare {
+    background: #fffbeb !important;
+    border-left: 4px solid #d97706 !important;
+    color: #78350f !important;
+}
+
+.eye-reader.reader-theme-paper .note-trap {
+    background: #fff1f2 !important;
+    border-left: 4px solid #e11d48 !important;
+    color: #881337 !important;
+}
+
+.eye-reader.reader-theme-paper .trap-bad {
+    color: #be123c !important;
+    font-weight: 800;
+}
+
+.eye-reader.reader-theme-paper .trap-good {
+    color: #047857 !important;
+    font-weight: 800;
+}
+
+.eye-reader.reader-theme-paper .formula-box strong {
+    color: #1d4ed8 !important;
+}
+
+/* --------------------------------------------------------------------------
+   테마 2: 🌿 세피아 (블루라이트 차단 따뜻한 베이지 모드)
+   -------------------------------------------------------------------------- */
+.eye-reader.reader-theme-sepia {
+    background: #f3ebd8 !important;
+    border: 1.5px solid #d9cbb0 !important;
+    color: #3a2e25 !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+.eye-reader.reader-theme-sepia .reader-toolbar-header {
+    background: #e8dcc4 !important;
+    border-bottom: 1px solid #d4c3a4 !important;
+}
+
+.eye-reader.reader-theme-sepia .reader-toolbar-header h3,
+.eye-reader.reader-theme-sepia .reader-toolbar-header h5 {
+    color: #2b2118 !important;
+}
+
+.eye-reader.reader-theme-sepia .reader-toolbar-header p {
+    color: #5c4b3b !important;
+}
+
+.eye-reader.reader-theme-sepia .reader-theme-group,
+.eye-reader.reader-theme-sepia .reader-font-group {
+    background: #ddd0b5;
+}
+
+.eye-reader.reader-theme-sepia .reader-ctrl-btn {
+    background: #f8f2e4;
+    color: #443529;
+    border-color: #cbbba0;
+}
+
+.eye-reader.reader-theme-sepia .reader-ctrl-btn.active {
+    background: #7c4d25;
+    color: #fffdf8;
+    border-color: #7c4d25;
+}
+
+.eye-reader.reader-theme-sepia .reader-font-label {
+    color: #443529;
+}
+
+.eye-reader.reader-theme-sepia .btn-close-guide {
+    background: #dfd3bc;
+    color: #2b2118;
+    border: 1px solid #c7b698;
+}
+
+.eye-reader.reader-theme-sepia .week-note-card,
+.eye-reader.reader-theme-sepia .trap-item,
+.eye-reader.reader-theme-sepia .formula-box {
+    background: #faf3e3 !important;
+    border: 1px solid #dfd2b9 !important;
+    color: #3a2e25 !important;
+}
+
+.eye-reader.reader-theme-sepia .week-note-card-head {
+    color: #2b2118 !important;
+    border-bottom-color: #d8c8ab !important;
+}
+
+.eye-reader.reader-theme-sepia .week-note-qcount {
+    color: #166534 !important;
+}
+
+.eye-reader.reader-theme-sepia .week-note-card-content,
+.eye-reader.reader-theme-sepia .formula-box ul {
+    color: #3a2e25 !important;
+}
+
+.eye-reader.reader-theme-sepia .note-sec-banner {
+    background: #ebe0c7;
+    color: #4a3219 !important;
+    border-left: 4px solid #8c5a2b;
+}
+
+.eye-reader.reader-theme-sepia .note-h4,
+.eye-reader.reader-theme-sepia .guide-section h4 {
+    color: #5b3714 !important;
+    border-bottom: 1.5px solid #dfd1b8;
+}
+
+.eye-reader.reader-theme-sepia .note-star {
+    color: #9f1239 !important;
+}
+
+.eye-reader.reader-theme-sepia .note-quote {
+    color: #115e59 !important;
+    font-weight: 700;
+}
+
+.eye-reader.reader-theme-sepia .note-why {
+    background: #e7eef2 !important;
+    border-left: 4px solid #2b6cb0 !important;
+    color: #1e3a5f !important;
+}
+
+.eye-reader.reader-theme-sepia .note-recipe {
+    background: #e6f0e8 !important;
+    border-left: 4px solid #2f855a !important;
+    color: #1c4532 !important;
+}
+
+.eye-reader.reader-theme-sepia .note-compare {
+    background: #f5ebd1 !important;
+    border-left: 4px solid #b7791f !important;
+    color: #653d09 !important;
+}
+
+.eye-reader.reader-theme-sepia .note-trap {
+    background: #f5e2e2 !important;
+    border-left: 4px solid #c53030 !important;
+    color: #742a2a !important;
+}
+
+.eye-reader.reader-theme-sepia .trap-bad {
+    color: #b91c1c !important;
+    font-weight: 800;
+}
+
+.eye-reader.reader-theme-sepia .trap-good {
+    color: #15803d !important;
+    font-weight: 800;
+}
+
+.eye-reader.reader-theme-sepia .formula-box strong {
+    color: #7c4d25 !important;
+}
+
+/* --------------------------------------------------------------------------
+   테마 3: 🌙 소프트 다크 (눈부심 최소화 저대비 다크 모드)
+   -------------------------------------------------------------------------- */
+.eye-reader.reader-theme-dark {
+    background: #1b2230 !important;
+    border: 1.5px solid #334155 !important;
+    color: #dde5f0 !important;
+}
+
+.eye-reader.reader-theme-dark .reader-toolbar-header {
+    background: #232c3d !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+.eye-reader.reader-theme-dark .reader-theme-group,
+.eye-reader.reader-theme-dark .reader-font-group {
+    background: #151b26;
+}
+
+.eye-reader.reader-theme-dark .reader-ctrl-btn {
+    background: #273144;
+    color: #cbd5e1;
+    border-color: #3b475e;
+}
+
+.eye-reader.reader-theme-dark .reader-ctrl-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #6366f1;
+}
+
+.eye-reader.reader-theme-dark .reader-font-label {
+    color: #cbd5e1;
+}
+
+.eye-reader.reader-theme-dark .week-note-card,
+.eye-reader.reader-theme-dark .trap-item,
+.eye-reader.reader-theme-dark .formula-box {
+    background: #222b3b !important;
+    border: 1px solid #334155 !important;
+    color: #dde5f0 !important;
+}
+
+.eye-reader.reader-theme-dark .week-note-card-content,
+.eye-reader.reader-theme-dark .formula-box ul {
+    color: #dde5f0 !important;
+}
+
+.eye-reader.reader-theme-dark .note-sec-banner {
+    background: rgba(99, 102, 241, 0.16);
+    color: #c7d2fe !important;
+    border-left: 4px solid #818cf8;
+}
+
+.eye-reader.reader-theme-dark .note-h4 {
+    color: #93c5fd !important;
+    border-bottom: 1px solid #334155;
+}
+
+@media (max-width: 640px) {
+    .eye-reader .selected-week-notes-body,
+    .eye-reader.study-guide-panel .study-guide-body {
+        padding: 16px 14px;
+    }
+    .eye-reader .week-note-card {
+        padding: 16px 15px;
+    }
+}
 
 
 /* 문항 클릭 즉시 채점 피드백 스타일 */
@@ -1900,4 +2447,115 @@ body {
 .fb-explanation {
     color: #f1f5f9;
 }
+
+/* ==========================================================================
+   Dongwonlab 전용 모드 & 계산 없는 객관식 이론 전용 모드 UI 스타일
+   ========================================================================== */
+.btn-dongwonlab-quick {
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+.btn-dongwonlab-quick:hover {
+    background: rgba(16, 185, 129, 0.26);
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.btn-theory-quick {
+    background: rgba(168, 85, 247, 0.14);
+    color: #d8b4fe;
+    border-color: rgba(168, 85, 247, 0.45);
+}
+
+.btn-theory-quick:hover {
+    background: rgba(168, 85, 247, 0.26);
+    border-color: #a855f7;
+    color: #ffffff;
+}
+
+.quiz-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: rgba(15, 23, 42, 0.72);
+    border-radius: 10px;
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+}
+
+.quiz-filter-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.quiz-filter-btn:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.quiz-filter-btn.active {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border-color: #60a5fa;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.4);
+}
+
+.quiz-filter-btn.filter-dongwonlab.active {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #34d399;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4);
+}
+
+.quiz-filter-btn.filter-theory.active {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    border-color: #c084fc;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(168, 85, 247, 0.4);
+}
+
+.option-item-full {
+    grid-column: 1 / -1;
+}
+
+.radio-group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.radio-card-dongwonlab.active {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+.radio-card-theory.active {
+    border-color: #a855f7;
+    background: rgba(168, 85, 247, 0.15);
+}
+
+.select-wrapper select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    border-color: rgba(168, 85, 247, 0.45);
+}
+
+@media (max-width: 768px) {
+    .radio-group-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 
