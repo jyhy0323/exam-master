@@ -2448,6 +2448,202 @@ body.reader-fs-lock {
     }
 }
 
+/* ==========================================================================
+   본문 인라인 용어 각주 (점선 밑줄 + 위첨자 번호 + 클릭 팝오버 + 하단 각주 목록)
+   ========================================================================== */
+.term-fn {
+    display: inline;
+    border-bottom: 1.5px dotted currentColor;
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 0 1px;
+    transition: background-color 0.14s ease;
+}
+
+.term-fn:hover,
+.term-fn.fn-active {
+    background-color: rgba(79, 70, 229, 0.14);
+}
+
+.fn-sup {
+    font-size: 0.68em;
+    font-weight: 800;
+    margin-left: 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    vertical-align: super;
+    line-height: 1;
+}
+
+.eye-reader.reader-theme-paper .fn-sup {
+    color: #4f46e5;
+    background: #e0e7ff;
+}
+
+.eye-reader.reader-theme-sepia .fn-sup {
+    color: #7c4d25;
+    background: #e6d5b8;
+}
+
+.eye-reader.reader-theme-dark .fn-sup {
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.25);
+}
+
+/* 하단 각주 모아보기 영역 */
+.note-footnotes-box {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1.5px dashed rgba(148, 163, 184, 0.45);
+}
+
+.note-footnotes-summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: calc(var(--reader-font-size, 18px) * 0.9);
+    padding: 8px 12px;
+    border-radius: 10px;
+    user-select: none;
+}
+
+.eye-reader.reader-theme-paper .note-footnotes-summary {
+    background: #f1ece0;
+    color: #312e81;
+}
+
+.eye-reader.reader-theme-sepia .note-footnotes-summary {
+    background: #e9ddc5;
+    color: #4a3219;
+}
+
+.eye-reader.reader-theme-dark .note-footnotes-summary {
+    background: #273144;
+    color: #c7d2fe;
+}
+
+.note-footnotes-list {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 14px;
+}
+
+.fn-list-item {
+    font-size: calc(var(--reader-font-size, 18px) * 0.84);
+    line-height: 1.65;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.eye-reader.reader-theme-paper .fn-list-item {
+    background: #f9f6ee;
+}
+
+.eye-reader.reader-theme-sepia .fn-list-item {
+    background: #f2e8d4;
+}
+
+.eye-reader.reader-theme-dark .fn-list-item {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.fn-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    margin-right: 5px;
+    border-radius: 6px;
+    font-size: 0.75em;
+    font-weight: 800;
+    background: #4f46e5;
+    color: #fff;
+}
+
+/* 클릭·터치 시 즉시 뜨는 각주 팝오버 */
+.term-fn-popover {
+    position: fixed;
+    z-index: 10050;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35);
+    animation: fadeIn 0.14s ease;
+    max-width: calc(100vw - 24px);
+}
+
+.term-fn-popover.hidden {
+    display: none !important;
+}
+
+.term-fn-popover.pop-paper {
+    background: #fffdf8;
+    border: 2px solid #4f46e5;
+    color: #1f2937;
+}
+
+.term-fn-popover.pop-sepia {
+    background: #faf3e3;
+    border: 2px solid #7c4d25;
+    color: #3a2e25;
+}
+
+.term-fn-popover.pop-dark {
+    background: #1e293b;
+    border: 2px solid #818cf8;
+    color: #f1f5f9;
+}
+
+.fn-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.fn-pop-title {
+    font-weight: 800;
+    font-size: 0.96rem;
+}
+
+.term-fn-popover.pop-paper .fn-pop-title { color: #312e81; }
+.term-fn-popover.pop-sepia .fn-pop-title { color: #5b3714; }
+.term-fn-popover.pop-dark .fn-pop-title { color: #c7d2fe; }
+
+.fn-pop-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    opacity: 0.7;
+}
+
+.fn-pop-close:hover {
+    opacity: 1;
+    background: rgba(148, 163, 184, 0.2);
+}
+
+.fn-pop-body {
+    font-size: 0.94rem;
+    line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+    .term-fn-popover {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 16px !important;
+        top: auto !important;
+        width: auto !important;
+    }
+}
+
 
 /* 문항 클릭 즉시 채점 피드백 스타일 */
 .option-choice-btn.instant-correct {
