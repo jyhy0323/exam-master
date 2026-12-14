@@ -692,6 +692,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const highlighted = t
                     .replace(/(★[^:：\n]+[:：]?)/g, '<span class="note-star">$1</span>')
                     .replace(/('[^']+')/g, '<strong class="note-quote">$1</strong>');
+                if (t.startsWith("📘")) {
+                    return `<div class="note-callout note-glossary">${highlighted}</div>`;
+                }
                 if (t.startsWith("💡")) {
                     return `<div class="note-callout note-why">${highlighted}</div>`;
                 }
