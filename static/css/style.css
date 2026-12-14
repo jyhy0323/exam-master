@@ -1889,6 +1889,12 @@ body {
     border-left: 3px solid #fb7185;
     color: #ffe4e6;
 }
+.note-example {
+    background: rgba(139, 92, 246, 0.14);
+    border-left: 3px solid #a78bfa;
+    color: #ede9fe;
+    font-weight: 600;
+}
 
 /* ==========================================================================
    눈 편한 e-book 노트 리더기 (미색 종이 / 세피아 / 소프트 다크 + 글자 크기 + 전체화면)
@@ -2193,6 +2199,13 @@ body.reader-fs-lock {
     color: #881337 !important;
 }
 
+.eye-reader.reader-theme-paper .note-example {
+    background: #f5f3ff !important;
+    border-left: 4px solid #7c3aed !important;
+    color: #3b0764 !important;
+    font-weight: 600;
+}
+
 .eye-reader.reader-theme-paper .trap-bad {
     color: #be123c !important;
     font-weight: 800;
@@ -2323,6 +2336,13 @@ body.reader-fs-lock {
     background: #f5e2e2 !important;
     border-left: 4px solid #c53030 !important;
     color: #742a2a !important;
+}
+
+.eye-reader.reader-theme-sepia .note-example {
+    background: #efe6f4 !important;
+    border-left: 4px solid #6b46c1 !important;
+    color: #322659 !important;
+    font-weight: 600;
 }
 
 .eye-reader.reader-theme-sepia .trap-bad {

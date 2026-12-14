@@ -704,6 +704,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (t.startsWith("🚨")) {
                     return `<div class="note-callout note-trap">${highlighted}</div>`;
                 }
+                if (t.startsWith("📌")) {
+                    return `<div class="note-callout note-example">${highlighted}</div>`;
+                }
                 return `<div class="note-bullet">${highlighted}</div>`;
             })
             .join("");
