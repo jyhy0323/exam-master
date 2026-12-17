@@ -89,7 +89,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const filterTabs = document.querySelectorAll(".tab-btn");
 
     // 3. 화면 전환 유틸리티
+    let currentViewName = "setup";
+
+    function syncExamPageTheme() {
+        document.body.classList.remove("exam-eye-paper", "exam-eye-sepia", "exam-eye-dark");
+        if (currentViewName === "exam" || currentViewName === "results") {
+            const theme = localStorage.getItem("examMasterReaderTheme") || "paper";
+            document.body.classList.add(`exam-eye-${theme}`);
+            const fsize = parseInt(localStorage.getItem("examMasterReaderFontSize") || "18", 10) || 18;
+            document.body.style.setProperty("--exam-font-size", `${fsize}px`);
+        }
+    }
+
     function showView(viewName) {
+        currentViewName = viewName;
         setupView.classList.remove("active");
         examView.classList.remove("active");
         resultsView.classList.remove("active");
@@ -111,6 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
             resultsView.classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
+        syncExamPageTheme();
     }
 
     function showLoading(title, desc) {
@@ -1149,6 +1163,7 @@ document.addEventListener("DOMContentLoaded", () => {
         readerFontLabels.forEach(lbl => {
             lbl.textContent = `${readerFontSize}px`;
         });
+        syncExamPageTheme();
     }
 
     function syncFullscreenButtons() {

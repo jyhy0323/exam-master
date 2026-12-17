@@ -422,14 +422,28 @@
                     <h2 class="exam-title-text" id="examTitleText">중급회계 기말고사 대비 실전 모의고사</h2>
                 </div>
                 
-                <div class="exam-metrics">
-                    <div class="metric-box timer-box" id="timerBox">
-                        <span class="metric-label" id="timerLabel">⏱️ 남은 시간</span>
-                        <span class="metric-val" id="timerDisplay">15:00</span>
+                <div class="exam-header-right">
+                    <div class="reader-controls exam-reader-controls">
+                        <div class="reader-theme-group" role="group" aria-label="시험지 배경 테마 선택">
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn active" data-reader-theme="paper" title="눈이 편한 미색 종이 배경">📜 종이</button>
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="sepia" title="블루라이트 줄인 따뜻한 세피아 배경">🌿 세피아</button>
+                            <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="dark" title="저조도 소프트 다크 배경">🌙 다크</button>
+                        </div>
+                        <div class="reader-font-group" role="group" aria-label="문제 글자 크기 조절">
+                            <button type="button" class="reader-ctrl-btn reader-font-dec" title="글자 작게">가-</button>
+                            <span class="reader-font-label">18px</span>
+                            <button type="button" class="reader-ctrl-btn reader-font-inc" title="글자 크게">가+</button>
+                        </div>
                     </div>
-                    <div class="metric-box progress-metric">
-                        <span class="metric-label">📊 진행 상황</span>
-                        <span class="metric-val" id="answeredProgressText">0 / 10 완료</span>
+                    <div class="exam-metrics">
+                        <div class="metric-box timer-box" id="timerBox">
+                            <span class="metric-label" id="timerLabel">⏱️ 남은 시간</span>
+                            <span class="metric-val" id="timerDisplay">15:00</span>
+                        </div>
+                        <div class="metric-box progress-metric">
+                            <span class="metric-label">📊 진행 상황</span>
+                            <span class="metric-val" id="answeredProgressText">0 / 10 완료</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -459,6 +473,21 @@
              VIEW 3: 성적표 & AI 족보 오답노트 (RESULTS VIEW)
              ================================================================= -->
         <section id="resultsView" class="view-section hidden">
+            <div class="results-reader-bar">
+                <span class="results-reader-label">👁️ 눈 편한 채점·오답노트 배경</span>
+                <div class="reader-controls">
+                    <div class="reader-theme-group" role="group" aria-label="오답노트 배경 테마 선택">
+                        <button type="button" class="reader-ctrl-btn reader-theme-btn active" data-reader-theme="paper" title="눈이 편한 미색 종이 배경">📜 종이</button>
+                        <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="sepia" title="블루라이트 줄인 따뜻한 세피아 배경">🌿 세피아</button>
+                        <button type="button" class="reader-ctrl-btn reader-theme-btn" data-reader-theme="dark" title="저조도 소프트 다크 배경">🌙 다크</button>
+                    </div>
+                    <div class="reader-font-group" role="group" aria-label="해설 글자 크기 조절">
+                        <button type="button" class="reader-ctrl-btn reader-font-dec" title="글자 작게">가-</button>
+                        <span class="reader-font-label">18px</span>
+                        <button type="button" class="reader-ctrl-btn reader-font-inc" title="글자 크게">가+</button>
+                    </div>
+                </div>
+            </div>
             <!-- 성적 요약 배너 -->
             <div class="score-hero-card">
                 <div class="score-badge-circle" id="gradeBadge">A0</div>

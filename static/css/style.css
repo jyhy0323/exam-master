@@ -2644,6 +2644,694 @@ body.reader-fs-lock {
     }
 }
 
+/* ==========================================================================
+   시험장(#examView) & 오답노트(#resultsView) 전체 화면 눈 보호 테마
+   (노트 리더기와 동일한 미색 종이 / 세피아 / 소프트 다크 + 글자 크기 연동)
+   ========================================================================== */
+.exam-header-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.results-reader-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.results-reader-label {
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+body.exam-eye-paper,
+body.exam-eye-sepia,
+body.exam-eye-dark {
+    --exam-font-size: 18px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.exam-eye-paper .q-title,
+body.exam-eye-sepia .q-title,
+body.exam-eye-dark .q-title {
+    font-size: calc(var(--exam-font-size) * 1.06);
+    line-height: 1.72;
+}
+
+body.exam-eye-paper .option-choice-btn,
+body.exam-eye-sepia .option-choice-btn,
+body.exam-eye-dark .option-choice-btn {
+    font-size: calc(var(--exam-font-size) * 0.96);
+    line-height: 1.65;
+    padding: 15px 18px;
+}
+
+body.exam-eye-paper .review-choice-item .choice-text,
+body.exam-eye-sepia .review-choice-item .choice-text,
+body.exam-eye-dark .review-choice-item .choice-text {
+    font-size: calc(var(--exam-font-size) * 0.94);
+    line-height: 1.65;
+}
+
+body.exam-eye-paper .explanation-box,
+body.exam-eye-sepia .explanation-box,
+body.exam-eye-dark .explanation-box {
+    font-size: calc(var(--exam-font-size) * 0.95);
+    line-height: 1.85;
+}
+
+/* --------------------------------------------------------------------------
+   시험장/오답노트 테마 1: 📜 미색 종이 (기본 — 노트 배경과 100% 동일)
+   -------------------------------------------------------------------------- */
+body.exam-eye-paper {
+    background: #faf7f0 !important;
+    color: #1f2937 !important;
+}
+
+body.exam-eye-paper .navbar {
+    background: rgba(242, 236, 224, 0.96) !important;
+    border-bottom: 1px solid #dfd5c3 !important;
+}
+
+body.exam-eye-paper .brand-title {
+    color: #111827 !important;
+}
+
+body.exam-eye-paper .brand-sub,
+body.exam-eye-paper .footer {
+    color: #4b5563 !important;
+    border-color: #e2d9c8 !important;
+}
+
+body.exam-eye-paper .live-badge {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+
+body.exam-eye-paper .exam-header-bar,
+body.exam-eye-paper .results-reader-bar {
+    background: rgba(242, 236, 224, 0.97) !important;
+    border: 1.5px solid #dfd5c3 !important;
+    box-shadow: 0 8px 24px rgba(100, 84, 58, 0.1) !important;
+}
+
+body.exam-eye-paper .results-reader-label,
+body.exam-eye-paper .exam-title-text,
+body.exam-eye-paper .metric-val,
+body.exam-eye-paper .q-title,
+body.exam-eye-paper .score-number-text {
+    color: #111827 !important;
+}
+
+body.exam-eye-paper .exam-subject-pill {
+    background: #e0e7ff !important;
+    color: #3730a3 !important;
+}
+
+body.exam-eye-paper .metric-box {
+    background: #fffdf8 !important;
+    border-color: #dfd5c3 !important;
+}
+
+body.exam-eye-paper .metric-label,
+body.exam-eye-paper .score-sub-label,
+body.exam-eye-paper .score-unit,
+body.exam-eye-paper .score-stats-text {
+    color: #4b5563 !important;
+}
+
+body.exam-eye-paper .exam-progress-bar-bg {
+    background: #e7dfd0 !important;
+}
+
+body.exam-eye-paper .reader-theme-group,
+body.exam-eye-paper .reader-font-group {
+    background: #e7dfd0;
+}
+
+body.exam-eye-paper .reader-ctrl-btn {
+    background: #fffdf8;
+    color: #334155;
+    border-color: #d6ccba;
+}
+
+body.exam-eye-paper .reader-ctrl-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+
+body.exam-eye-paper .reader-font-label {
+    color: #334155;
+}
+
+body.exam-eye-paper .q-card,
+body.exam-eye-paper .score-hero-card,
+body.exam-eye-paper .review-card {
+    background: #fffdf9 !important;
+    border: 1.5px solid #e5dccb !important;
+    box-shadow: 0 4px 14px rgba(100, 84, 58, 0.07) !important;
+}
+
+body.exam-eye-paper .q-card.answered {
+    border-color: #818cf8 !important;
+}
+
+body.exam-eye-paper .q-type-pill {
+    background: #f1ece0 !important;
+    color: #334155 !important;
+}
+
+body.exam-eye-paper .q-source-tag {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    color: #1d4ed8 !important;
+}
+
+body.exam-eye-paper .q-code-snippet {
+    background: #f5f0e5 !important;
+    border-color: #dfd5c3 !important;
+    color: #1e3a8a !important;
+}
+
+body.exam-eye-paper .option-choice-btn {
+    background: #faf7f0 !important;
+    border: 1.5px solid #dfd5c3 !important;
+    color: #1f2937 !important;
+}
+
+body.exam-eye-paper .option-choice-btn:hover {
+    background: #f3ede0 !important;
+    border-color: #6366f1 !important;
+}
+
+body.exam-eye-paper .option-choice-btn.selected {
+    background: #eef2ff !important;
+    border-color: #4f46e5 !important;
+    color: #1e1b4b !important;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, 0.16) !important;
+}
+
+body.exam-eye-paper .choice-marker {
+    border-color: #94a3b8 !important;
+    color: #334155 !important;
+    background: #ffffff !important;
+}
+
+body.exam-eye-paper .option-choice-btn.selected .choice-marker {
+    background: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-paper .subjective-input-box input {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #111827 !important;
+}
+
+body.exam-eye-paper .btn-secondary {
+    background: #fffdf8 !important;
+    border-color: #d6ccba !important;
+    color: #334155 !important;
+}
+
+body.exam-eye-paper .btn-secondary:hover {
+    background: #f2ece0 !important;
+    color: #0f172a !important;
+}
+
+body.exam-eye-paper .ai-prescription-card {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08) !important;
+}
+
+body.exam-eye-paper .prescription-header h3 {
+    color: #1d4ed8 !important;
+}
+
+body.exam-eye-paper .prescription-content {
+    color: #1e3a8a !important;
+}
+
+body.exam-eye-paper .tab-btn,
+body.exam-eye-paper .btn-print {
+    background: #fffdf8 !important;
+    border-color: #d6ccba !important;
+    color: #334155 !important;
+}
+
+body.exam-eye-paper .tab-btn.active {
+    background: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-paper .tab-btn.tab-wrong.active {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-paper .btn-retry-wrong {
+    background: #fff1f2 !important;
+    border-color: #fda4af !important;
+    color: #be123c !important;
+}
+
+body.exam-eye-paper .btn-new-exam {
+    background: #eef2ff !important;
+    border-color: #a5b4fc !important;
+    color: #3730a3 !important;
+}
+
+body.exam-eye-paper .review-options-container,
+body.exam-eye-paper .answer-comparison-box {
+    background: #f7f3e9 !important;
+    border: 1px solid #e5dccb !important;
+}
+
+body.exam-eye-paper .review-options-header,
+body.exam-eye-paper .ans-label.user {
+    color: #475569 !important;
+}
+
+body.exam-eye-paper .review-choice-item {
+    background: #fffdf9 !important;
+    border-color: #e5dccb !important;
+}
+
+body.exam-eye-paper .review-choice-item .choice-text {
+    color: #334155 !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-correct,
+body.exam-eye-paper .review-choice-item.choice-correct-user {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-correct .choice-text,
+body.exam-eye-paper .review-choice-item.choice-correct-user .choice-text,
+body.exam-eye-paper .ans-label.correct,
+body.exam-eye-paper .ans-text.correct-text {
+    color: #065f46 !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-wrong-user {
+    background: #fff1f2 !important;
+    border-color: #f43f5e !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-wrong-user .choice-text,
+body.exam-eye-paper .ans-text.wrong-text {
+    color: #be123c !important;
+}
+
+body.exam-eye-paper .result-tag-correct {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+}
+
+body.exam-eye-paper .result-tag-wrong {
+    background: #ffe4e6 !important;
+    color: #be123c !important;
+}
+
+body.exam-eye-paper .explanation-box {
+    background: #f5f3ff !important;
+    border-color: #ddd6fe !important;
+    color: #1f2937 !important;
+}
+
+body.exam-eye-paper .review-card.correct {
+    border-left: 6px solid #10b981 !important;
+}
+
+body.exam-eye-paper .review-card.wrong {
+    border-left: 6px solid #f43f5e !important;
+}
+
+body.exam-eye-paper .timer-box.warning .metric-val {
+    color: #e11d48 !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-correct .choice-marker,
+body.exam-eye-paper .review-choice-item.choice-correct-user .choice-marker {
+    background: #10b981 !important;
+    border-color: #10b981 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-paper .review-choice-item.choice-wrong-user .choice-marker {
+    background: #f43f5e !important;
+    border-color: #f43f5e !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-paper .explanation-title {
+    color: #4338ca !important;
+}
+
+/* --------------------------------------------------------------------------
+   시험장/오답노트 테마 2: 🌿 세피아 (블루라이트 최소화 따뜻한 베이지)
+   -------------------------------------------------------------------------- */
+body.exam-eye-sepia {
+    background: #f3ebd8 !important;
+    color: #3a2e25 !important;
+}
+
+body.exam-eye-sepia .navbar {
+    background: rgba(232, 220, 196, 0.96) !important;
+    border-bottom: 1px solid #d4c3a4 !important;
+}
+
+body.exam-eye-sepia .brand-title,
+body.exam-eye-sepia .results-reader-label,
+body.exam-eye-sepia .exam-title-text,
+body.exam-eye-sepia .metric-val,
+body.exam-eye-sepia .q-title,
+body.exam-eye-sepia .score-number-text {
+    color: #2b2118 !important;
+}
+
+body.exam-eye-sepia .brand-sub,
+body.exam-eye-sepia .footer,
+body.exam-eye-sepia .metric-label,
+body.exam-eye-sepia .score-sub-label,
+body.exam-eye-sepia .score-unit,
+body.exam-eye-sepia .score-stats-text {
+    color: #5c4b3b !important;
+    border-color: #d4c3a4 !important;
+}
+
+body.exam-eye-sepia .live-badge {
+    background: #e6f0e8 !important;
+    color: #166534 !important;
+    border-color: #bbf7d0 !important;
+}
+
+body.exam-eye-sepia .exam-header-bar,
+body.exam-eye-sepia .results-reader-bar {
+    background: rgba(232, 220, 196, 0.97) !important;
+    border: 1.5px solid #d4c3a4 !important;
+    box-shadow: 0 8px 24px rgba(80, 62, 36, 0.12) !important;
+}
+
+body.exam-eye-sepia .exam-subject-pill {
+    background: #e6d5b8 !important;
+    color: #5b3714 !important;
+}
+
+body.exam-eye-sepia .metric-box {
+    background: #faf3e3 !important;
+    border-color: #d4c3a4 !important;
+}
+
+body.exam-eye-sepia .exam-progress-bar-bg {
+    background: #dfd0b5 !important;
+}
+
+body.exam-eye-sepia .reader-theme-group,
+body.exam-eye-sepia .reader-font-group {
+    background: #ddd0b5;
+}
+
+body.exam-eye-sepia .reader-ctrl-btn {
+    background: #f8f2e4;
+    color: #443529;
+    border-color: #cbbba0;
+}
+
+body.exam-eye-sepia .reader-ctrl-btn.active {
+    background: #7c4d25;
+    color: #fffdf8;
+    border-color: #7c4d25;
+}
+
+body.exam-eye-sepia .reader-font-label {
+    color: #443529;
+}
+
+body.exam-eye-sepia .q-card,
+body.exam-eye-sepia .score-hero-card,
+body.exam-eye-sepia .review-card {
+    background: #faf3e3 !important;
+    border: 1.5px solid #dccba9 !important;
+    box-shadow: 0 4px 14px rgba(80, 62, 36, 0.08) !important;
+}
+
+body.exam-eye-sepia .q-card.answered {
+    border-color: #8c5a2b !important;
+}
+
+body.exam-eye-sepia .q-type-pill {
+    background: #ebe0c7 !important;
+    color: #443529 !important;
+}
+
+body.exam-eye-sepia .q-source-tag {
+    background: #e7eef2 !important;
+    border-color: #bfd3e0 !important;
+    color: #1e3a5f !important;
+}
+
+body.exam-eye-sepia .q-code-snippet {
+    background: #efe5cf !important;
+    border-color: #d4c3a4 !important;
+    color: #3a2e25 !important;
+}
+
+body.exam-eye-sepia .option-choice-btn {
+    background: #f4ebd8 !important;
+    border: 1.5px solid #d9cbb0 !important;
+    color: #3a2e25 !important;
+}
+
+body.exam-eye-sepia .option-choice-btn:hover {
+    background: #ebe0c7 !important;
+    border-color: #7c4d25 !important;
+}
+
+body.exam-eye-sepia .option-choice-btn.selected {
+    background: #ebd8b7 !important;
+    border-color: #7c4d25 !important;
+    color: #2b2118 !important;
+    box-shadow: 0 2px 10px rgba(124, 77, 37, 0.16) !important;
+}
+
+body.exam-eye-sepia .choice-marker {
+    border-color: #a1886f !important;
+    color: #443529 !important;
+    background: #faf3e3 !important;
+}
+
+body.exam-eye-sepia .option-choice-btn.selected .choice-marker {
+    background: #7c4d25 !important;
+    border-color: #7c4d25 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-sepia .subjective-input-box input {
+    background: #fffaf0 !important;
+    border-color: #cbbba0 !important;
+    color: #2b2118 !important;
+}
+
+body.exam-eye-sepia .btn-secondary,
+body.exam-eye-sepia .tab-btn,
+body.exam-eye-sepia .btn-print {
+    background: #f8f2e4 !important;
+    border-color: #cbbba0 !important;
+    color: #443529 !important;
+}
+
+body.exam-eye-sepia .tab-btn.active {
+    background: #7c4d25 !important;
+    border-color: #7c4d25 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-sepia .tab-btn.tab-wrong.active {
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-sepia .btn-retry-wrong {
+    background: #f5e2e2 !important;
+    border-color: #e5a3a3 !important;
+    color: #991b1b !important;
+}
+
+body.exam-eye-sepia .btn-new-exam {
+    background: #ebe0c7 !important;
+    border-color: #cbbba0 !important;
+    color: #4a3219 !important;
+}
+
+body.exam-eye-sepia .ai-prescription-card {
+    background: #e7eef2 !important;
+    border-color: #c2d4e0 !important;
+    box-shadow: none !important;
+}
+
+body.exam-eye-sepia .prescription-header h3,
+body.exam-eye-sepia .prescription-content {
+    color: #1e3a5f !important;
+}
+
+body.exam-eye-sepia .review-options-container,
+body.exam-eye-sepia .answer-comparison-box {
+    background: #efe5cf !important;
+    border: 1px solid #d9cbb0 !important;
+}
+
+body.exam-eye-sepia .review-options-header,
+body.exam-eye-sepia .ans-label.user {
+    color: #5c4b3b !important;
+}
+
+body.exam-eye-sepia .review-choice-item {
+    background: #faf3e3 !important;
+    border-color: #dccba9 !important;
+}
+
+body.exam-eye-sepia .review-choice-item .choice-text {
+    color: #3a2e25 !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-correct,
+body.exam-eye-sepia .review-choice-item.choice-correct-user {
+    background: #e3f0e6 !important;
+    border-color: #2f855a !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-correct .choice-text,
+body.exam-eye-sepia .review-choice-item.choice-correct-user .choice-text,
+body.exam-eye-sepia .ans-label.correct,
+body.exam-eye-sepia .ans-text.correct-text {
+    color: #1c4532 !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-wrong-user {
+    background: #f5e2e2 !important;
+    border-color: #c53030 !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-wrong-user .choice-text,
+body.exam-eye-sepia .ans-text.wrong-text {
+    color: #9b2c2c !important;
+}
+
+body.exam-eye-sepia .result-tag-correct {
+    background: #d5ebd9 !important;
+    color: #1c4532 !important;
+}
+
+body.exam-eye-sepia .result-tag-wrong {
+    background: #f5dada !important;
+    color: #9b2c2c !important;
+}
+
+body.exam-eye-sepia .explanation-box {
+    background: #efe6f4 !important;
+    border-color: #d6c5e5 !important;
+    color: #2b2118 !important;
+}
+
+body.exam-eye-sepia .review-card.correct {
+    border-left: 6px solid #2f855a !important;
+}
+
+body.exam-eye-sepia .review-card.wrong {
+    border-left: 6px solid #c53030 !important;
+}
+
+body.exam-eye-sepia .timer-box.warning .metric-val {
+    color: #b91c1c !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-correct .choice-marker,
+body.exam-eye-sepia .review-choice-item.choice-correct-user .choice-marker {
+    background: #2f855a !important;
+    border-color: #2f855a !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-sepia .review-choice-item.choice-wrong-user .choice-marker {
+    background: #c53030 !important;
+    border-color: #c53030 !important;
+    color: #ffffff !important;
+}
+
+body.exam-eye-sepia .explanation-title {
+    color: #553c9a !important;
+}
+
+/* --------------------------------------------------------------------------
+   시험장/오답노트 테마 3: 🌙 소프트 다크 (눈부심 적은 저대비 다크)
+   -------------------------------------------------------------------------- */
+body.exam-eye-dark {
+    background: #171d29 !important;
+    color: #dde5f0 !important;
+}
+
+body.exam-eye-dark .results-reader-bar,
+body.exam-eye-dark .exam-header-bar {
+    background: rgba(30, 38, 54, 0.97) !important;
+    border-color: #334155 !important;
+}
+
+body.exam-eye-dark .reader-theme-group,
+body.exam-eye-dark .reader-font-group {
+    background: #151b26;
+}
+
+body.exam-eye-dark .reader-ctrl-btn {
+    background: #273144;
+    color: #cbd5e1;
+    border-color: #3b475e;
+}
+
+body.exam-eye-dark .reader-ctrl-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #6366f1;
+}
+
+body.exam-eye-dark .reader-font-label {
+    color: #cbd5e1;
+}
+
+body.exam-eye-dark .q-card,
+body.exam-eye-dark .score-hero-card,
+body.exam-eye-dark .review-card {
+    background: #202838 !important;
+    border-color: #334155 !important;
+}
+
+body.exam-eye-dark .option-choice-btn {
+    background: #263044 !important;
+    border-color: #38445c !important;
+    color: #e2e8f0 !important;
+}
+
+body.exam-eye-dark .results-reader-label,
+body.exam-eye-dark .q-title {
+    color: #eef2f7 !important;
+}
+
 
 /* 문항 클릭 즉시 채점 피드백 스타일 */
 .option-choice-btn.instant-correct {
